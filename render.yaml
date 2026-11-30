@@ -1,0 +1,64 @@
+# Render Blueprint - site + API Node.js com SQLite em disco persistente.
+# O plano Starter é necessário para utilizar Persistent Disk.
+services:
+  - type: web
+    name: tcc-psicologia
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: tcc-psicologia-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TRUST_PROXY
+        value: "1"
+      - key: TIMEZONE
+        value: America/Sao_Paulo
+      - key: SLOTS
+        value: 08:00,09:00,10:00,11:00,14:00,16:00,18:00
+      - key: MAX_DAYS_AHEAD
+        value: "180"
+      - key: MAX_ACTIVE_PER_EMAIL
+        value: "3"
+      - key: CANCELLATION_MIN_HOURS
+        value: "24"
+      - key: REMINDER_POLL_MS
+        value: "60000"
+      - key: DB_PATH
+        value: /var/data/database.sqlite
+      - key: BACKUP_DIR
+        value: /var/data/backups
+      - key: BACKUP_RETENTION_DAYS
+        value: "30"
+      # Preencha no Dashboard do Render após criar o Blueprint.
+      - key: APP_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: PROFESSIONAL_EMAIL
+        sync: false
+      - key: MEET_LINK
+        sync: false
+      - key: CLINIC_ADDRESS
+        sync: false
