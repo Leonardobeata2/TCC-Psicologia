@@ -1,0 +1,839 @@
+
+/* ========================================
+   1. VARIÁVEIS DO PROJETO
+======================================== */
+
+:root {
+  --fonte-titulo: 'Cormorant Garamond', serif;
+  --fonte-texto: 'Lato', sans-serif;
+
+  --fundo: #f6f1e8;
+  --bege: #dfc9ad;
+  --bege-claro: #eadbca;
+  --terracota: #c5604d;
+  --terracota-escuro: #a94e3e;
+  --verde: #9aa985;
+  --verde-claro: #e1e5d7;
+  --texto: #533c32;
+  --texto-suave: #806d60;
+  --borda: #d9c9b7;
+  --branco: #fffaf4;
+}
+
+
+/* ========================================
+   2. CONFIGURAÇÕES GERAIS
+======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--fonte-titulo);
+  font-weight: 500;
+}
+
+button, input, select, textarea {
+  font-family: var(--fonte-texto);
+}
+
+button, input {
+  font: inherit;
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+
+/* ========================================
+   3. DECORAÇÕES BOTÂNICAS
+======================================== */
+
+.conteudo {
+  position: relative;
+  overflow: hidden;
+}
+
+.decoracoes {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.forma-organica {
+  position: absolute;
+  background: var(--verde-claro);
+  opacity: 0.9;
+}
+
+.forma-esquerda {
+  width: 190px;
+  height: 200px;
+  bottom: -65px;
+  left: -65px;
+  border-radius: 55% 45% 48% 52% / 45% 55% 45% 55%;
+}
+
+.forma-direita {
+  width: 190px;
+  height: 200px;
+  top: 45%;
+  right: -115px;
+  border-radius: 45% 55% 50% 50% / 55% 45% 55% 45%;
+  transform: rotate(35deg);
+}
+
+/* RAMOS BOTÂNICOS */
+
+.decoracao-botanica {
+    position: absolute;
+    width: 600px;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.decoracao-botanica img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Ramo do canto inferior esquerdo */
+.ramo-esquerdo {
+    bottom: 8px;
+    left: -175px;
+    transform: rotate(18deg);
+}
+
+/* Ramo da lateral direita */
+.ramo-direito {
+    top: 90px;
+    right: -200px;
+    transform: scaleX(-1) rotate(-12deg);
+}
+
+#app {
+    position: relative;
+    z-index: 1;
+}
+
+/* ========================================
+   4. CABEÇALHO
+======================================== */
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 5%;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: var(--verde);
+  color: white;
+  border-radius: 50%;
+  font-size: 27px;
+}
+
+.nome {
+  font-size: 18px;
+}
+
+.marca small {
+  font-size: 11px;
+}
+
+.voltar-site {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--terracota);
+  text-decoration: none;
+  font-size: 12px;
+  transition: opacity .2s;
+}
+
+.voltar-site:hover {
+  opacity: .75;
+}
+
+.icone-casa {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+
+
+
+/* ========================================
+   5. CONTEÚDO PRINCIPAL
+======================================== */
+
+.conteudo {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 10px 24px 35px;
+}
+
+.tela {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: 510px;
+  padding: 42px 30px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.tela > :not(.ramo) {
+  position: relative;
+  z-index: 1;
+}
+
+.tela-inicio {
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* ========================================
+   6. TÍTULOS E TEXTOS
+======================================== */
+
+.etiqueta {
+  margin: 0 0 16px;
+  color: var(--terracota);
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+h1, h2, p {
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  margin: 12px 0;
+  font-size: clamp(29px, 4.5vw, 43px);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: clamp(26px, 4vw, 35px);
+  font-weight: 500;
+}
+
+.descricao {
+  max-width: 370px;
+  margin: 10px auto 25px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.subtitulo {
+  margin: 0 auto 26px;
+  color: var(--texto-suave);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+/* ========================================
+   7. BOTÕES
+======================================== */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 11px 24px;
+  border-radius: 24px;
+  background: var(--terracota);
+  color: white;
+  font-family: var(--fonte-titulo);
+  font-size: 17px;
+  transition: background .2s, transform .2s;
+}
+
+.botao:hover {
+  background: var(--terracota-escuro);
+  transform: translateY(-1px);
+}
+
+.botao:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+  transform: none;
+}
+
+.botao-secundario {
+  background: transparent;
+  color: var(--texto);
+  border: 1px solid var(--borda);
+}
+
+.botao-secundario:hover {
+  background: var(--bege-claro);
+  color: var(--texto);
+}
+
+
+/* ========================================
+   8. NAVEGAÇÃO E PROGRESSO
+======================================== */
+
+.navegacao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  max-width: 580px;
+  margin: 28px auto 0;
+}
+
+.progresso {
+  margin: 28px 0 0;
+  color: var(--texto-suave);
+  font-size: 11px;
+}
+
+.trilho {
+  width: min(180px, 45%);
+  height: 3px;
+  display: inline-block;
+  margin-right: 8px;
+  overflow: hidden;
+  background: var(--bege-claro);
+  vertical-align: middle;
+}
+
+.trilho span {
+  display: block;
+  height: 100%;
+  background: var(--terracota);
+  transition: width .2s;
+}
+
+
+/* ========================================
+   9. RAMOS DECORATIVOS ANTIGOS
+======================================== */
+
+.ramo {
+  display: none;
+}
+
+
+/* ========================================
+   10. FORMULÁRIO
+======================================== */
+
+.formulario {
+  max-width: 440px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.campo {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.campo label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12px;
+}
+
+.campo input {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  outline: none;
+  background: var(--bege);
+  color: var(--texto);
+  font-size: 13px;
+}
+
+.campo input::placeholder {
+  color: #fdf8ef;
+}
+
+.campo input:focus {
+  border-color: var(--terracota);
+  box-shadow: 0 0 0 3px #c5604d20;
+}
+
+.erro {
+  min-height: 17px;
+  margin: 6px 0 0;
+  color: #a33e32;
+  font-size: 12px;
+}
+
+
+/* ========================================
+   11. MODALIDADES
+======================================== */
+
+.modalidades {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  max-width: 570px;
+  margin: 25px auto;
+}
+
+.modalidade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 180px;
+  padding: 20px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--bege-claro);
+  color: var(--texto);
+}
+
+.modalidade.selecionada {
+  border: 2px solid var(--terracota);
+  background: #eedfd0;
+}
+
+.icone-modalidade {
+  font-size: 39px;
+}
+
+.modalidade strong {
+  font-size: 20px;
+  font-weight: normal;
+}
+
+.modalidade small {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.seletor {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid var(--verde);
+  border-radius: 50%;
+}
+
+.selecionada .seletor {
+  border: 5px solid var(--terracota);
+}
+
+
+/* ========================================
+   12. AGENDA E CALENDÁRIO
+======================================== */
+
+.agenda {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  max-width: 820px;
+  margin: 28px auto 0;
+  text-align: left;
+}
+
+.painel-agenda h3 {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.caixa-calendario,
+.caixa-horarios {
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--bege);
+}
+
+.mes-controles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.mes-controles strong {
+  font-size: 14px;
+  font-weight: normal;
+  text-transform: capitalize;
+}
+
+.mes-controles button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--texto);
+}
+
+.mes-controles button:hover {
+  background: #ffffff55;
+}
+
+.dias-semana,
+.dias-calendario {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+
+.dias-semana {
+  margin-bottom: 7px;
+  font-size: 10px;
+}
+
+.dia {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--texto);
+  font-size: 11px;
+}
+
+.dia.disponivel:hover {
+  background: #ffffff85;
+}
+
+.dia.selecionado {
+  background: var(--terracota);
+  color: white;
+}
+
+.dia:disabled {
+  color: #a79785;
+  cursor: default;
+  opacity: .7;
+}
+
+.caixa-horarios {
+  min-height: 195px;
+}
+
+.data-escolhida {
+  margin: 0 0 16px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.lista-horarios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.horario {
+  min-height: 34px;
+  padding: 7px 4px;
+  border: 1px solid var(--texto-suave);
+  border-radius: 18px;
+  background: var(--branco);
+  color: var(--texto);
+  font-size: 12px;
+}
+
+.horario.selecionado {
+  border-color: var(--texto);
+  background: var(--texto);
+  color: white;
+}
+
+.sem-horarios {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+/* ========================================
+   13. RESUMO
+======================================== */
+
+.tela .resumo {
+  display: block;
+  width: 100%;
+  max-width: 450px;
+  margin: 30px auto;
+  padding: 22px 28px;
+  border-radius: 14px;
+  background-color: #dfc9ad !important;
+  text-align: left;
+  box-shadow: 0 4px 15px rgba(83, 60, 50, 0.06);
+}
+
+.tela .item-resumo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  width: 100%;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(255, 250, 244, 0.4);
+}
+
+.tela .item-resumo:last-child {
+  border-bottom: none;
+}
+
+.tela .item-resumo .simbolo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  color: var(--terracota);
+}
+
+.tela .item-resumo .simbolo svg {
+  width: 23px;
+  height: 23px;
+  display: block;
+}
+
+.tela .item-resumo small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--texto-suave);
+  font-size: 11px;
+}
+
+.tela .item-resumo strong {
+  display: block;
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: normal;
+  overflow-wrap: anywhere;
+}
+
+.aviso {
+  max-width: 440px;
+  margin: 15px auto;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--texto-suave);
+}
+
+/* ========================================
+   14. TELA DE SUCESSO
+======================================== */
+
+.sucesso {
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.icone-sucesso {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 20px;
+  border: 4px solid var(--terracota);
+  border-radius: 50%;
+  color: var(--terracota);
+  font: 52px var(--fonte-texto);
+}
+
+.sucesso .descricao {
+  max-width: 400px;
+}
+
+
+/* ========================================
+   15. RODAPÉ E CARREGAMENTO
+======================================== */
+
+.rodape {
+  padding: 10px 20px 25px;
+  text-align: center;
+  color: var(--texto-suave);
+  font-size: 11px;
+}
+
+.carregando {
+  text-align: center;
+  padding: 60px 0;
+}
+
+
+/* ========================================
+   16. RESPONSIVIDADE
+======================================== */
+
+@media (max-width: 650px) {
+
+  .cabecalho {
+    padding: 15px;
+  }
+
+  .logo {
+    width: 42px;
+    height: 42px;
+  }
+
+  .nome {
+    font-size: 16px;
+  }
+
+  .voltar-site {
+    font-size: 10px;
+  }
+
+  .conteudo {
+    padding: 5px 12px 20px;
+  }
+
+  .decoracao-botanica {
+    width: 125px;
+  }
+
+  .forma-esquerda {
+    width: 120px;
+    height: 110px;
+    bottom: -45px;
+    left: -45px;
+  }
+
+  .forma-direita {
+    width: 120px;
+    height: 120px;
+    top: 45%;
+    right: -80px;
+  }
+
+  .ramo-esquerdo {
+    bottom: 0;
+    left: -15px;
+  }
+
+  .ramo-direito {
+    top: 15px;
+    right: -10px;
+  }
+
+  .tela {
+    padding: 34px 14px;
+  }
+
+  .tela-inicio,
+  .sucesso {
+    min-height: 460px;
+  }
+
+  .modalidades {
+    gap: 10px;
+  }
+
+  .modalidade {
+    min-height: 165px;
+    padding: 14px 8px;
+  }
+
+  .modalidade strong {
+    font-size: 17px;
+  }
+
+  .modalidade small {
+    font-size: 10px;
+  }
+
+  .agenda {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .painel-agenda {
+    width: 100%;
+  }
+
+  .navegacao {
+    margin-top: 24px;
+  }
+
+  .botao {
+    padding: 10px 18px;
+    font-size: 16px;
+  }
+}
+
+
+/* ========================================
+   17. ACESSIBILIDADE
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+
+}

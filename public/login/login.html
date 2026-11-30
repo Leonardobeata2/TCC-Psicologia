@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f2ea">
+    <meta name="description" content="Acesse sua conta - Natália Souza, Psicóloga.">
+
+    <title>Acesso | Natália Souza</title>
+
+    <!-- Fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Lato:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/login.css">
+    <script src="js/login.js" defer></script>
+</head>
+
+<body>
+
+    <header class="cabecalho">
+
+        <a href="../index.html" class="marca" aria-label="Natália Souza - Início">
+
+            <div class="logo">
+                <img src="../imagens/logo.webp" alt="Logo Natália Souza">
+            </div>
+
+            <span class="marca-texto">
+                <strong>Natália Souza</strong>
+                <small>Psicóloga</small>
+            </span>
+
+        </a>
+
+        <a href="../index.html" class="voltar-site" aria-label="Voltar para o site">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5" />
+        <path d="M5.5 9.5V21h13V9.5" />
+        <path d="M9.5 21v-7h5v7" />
+    </svg>
+
+    <span>Voltar para o site</span>
+</a>
+
+    </header>
+
+
+    <main class="pagina">
+
+        <!-- =====================================
+             LOGIN E CADASTRO
+        ====================================== -->
+
+        <section class="cartao-autenticacao" id="cartaoAutenticacao">
+
+
+            <!-- FORMULÁRIO DE CADASTRO -->
+
+            <div class="formulario-container cadastro-container">
+
+                <form id="formCadastro" class="formulario">
+
+                    <p class="etiqueta">SEJA BEM-VINDO(A)</p>
+
+                    <h1>Criar uma conta</h1>
+
+                    <p class="descricao">
+                        Insira seus dados e comece sua jornada conosco.
+                        Ao criar a conta, você concorda com a
+                        <a href="../privacidade.html">Política de Privacidade</a>.
+                    </p>
+
+                    <label for="nomeCadastro">Seu nome</label>
+
+                    <input
+                        type="text"
+                        id="nomeCadastro"
+                        placeholder="Digite seu nome"
+                        autocomplete="name"
+                        required
+                    >
+
+                    <label for="emailCadastro">E-mail</label>
+
+                    <input
+                        type="email"
+                        id="emailCadastro"
+                        placeholder="Digite seu e-mail"
+                        autocomplete="email"
+                        required
+                    >
+
+                    <label for="senhaCadastro">Senha</label>
+
+                    <div class="campo-senha">
+
+                        <input
+                            type="password"
+                            id="senhaCadastro"
+                            placeholder="Crie uma senha (mínimo de 8 caracteres)"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="mostrar-senha"
+                            data-target="senhaCadastro"
+                            aria-label="Mostrar senha"
+                        >
+                            <svg class="icone-olho" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+
+                    </div>
+
+                    <button type="submit" class="botao-principal">
+                        Criar uma conta
+                    </button>
+
+                    <p class="mensagem" id="mensagemCadastro" aria-live="polite"></p>
+
+                </form>
+
+            </div>
+
+
+            <!-- FORMULÁRIO DE LOGIN -->
+
+            <div class="formulario-container login-container">
+
+                <form id="formLogin" class="formulario">
+
+                    <p class="etiqueta">QUE BOM TER VOCÊ AQUI</p>
+
+                    <h1>Entrar</h1>
+
+                    <p class="descricao">
+                        Acesse sua conta para continuar.
+                    </p>
+
+                    <button type="button" class="botao-google" id="botaoGoogle">
+
+                        <svg class="google-icone" viewBox="0 0 48 48" aria-hidden="true">
+
+                            <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4.1 6l6.6 5.1c3.9-3.6 6.1-8.8 6.1-14.8z"/>
+
+                            <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4l-6.8 5.2C9.2 39.4 16 44 24 44z"/>
+
+                            <path fill="#FBBC05" d="M12.6 27.6c-.4-1.1-.7-2.3-.7-3.6s.2-2.5.7-3.6l-6.8-5.2C4.6 17.6 4 20.2 4 24s.6 6.4 1.8 8.8l6.8-5.2z"/>
+
+                            <path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.9 29.5 4 24 4c-8 0-14.8 4.6-18.2 11.2l6.8 5.2C14.2 15.6 18.7 12 24 12z"/>
+
+                        </svg>
+
+                        Entrar com Google
+
+                    </button>
+
+
+                    <div class="separador">
+                        <span>ou entre com seu e-mail</span>
+                    </div>
+
+
+                    <label for="emailLogin">E-mail</label>
+
+                    <input
+                        type="email"
+                        id="emailLogin"
+                        placeholder="Digite seu e-mail"
+                        autocomplete="email"
+                        required
+                    >
+
+
+                    <label for="senhaLogin">Senha</label>
+
+                    <div class="campo-senha">
+
+                        <input
+                            type="password"
+                            id="senhaLogin"
+                            placeholder="Digite sua senha"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="mostrar-senha"
+                            data-target="senhaLogin"
+                            aria-label="Mostrar senha"
+                        >
+
+                            <svg class="icone-olho" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+
+                    <button type="button" class="link-esqueci" id="abrirRecuperacao">
+                        Esqueceu sua senha?
+                    </button>
+
+
+                    <button type="submit" class="botao-principal">
+                        Entrar
+                    </button>
+
+                    <p class="mensagem" id="mensagemLogin" aria-live="polite"></p>
+
+                </form>
+
+            </div>
+
+
+            <!-- =====================================
+                 PAINEL QUE DESLIZA
+            ====================================== -->
+
+            <div class="painel-deslizante">
+
+                <!-- Ramos decorativos -->
+
+                <img
+                    src="../imagens/ramo.webp"
+                    class="ramo-painel ramo-painel-cadastro"
+                    alt=""
+                    aria-hidden="true"
+                >
+
+                <img
+                    src="../imagens/ramo.webp"
+                    class="ramo-painel ramo-painel-login"
+                    alt=""
+                    aria-hidden="true"
+                >
+
+
+                <div class="painel-conteudo painel-cadastro">
+
+                    <p class="etiqueta painel-etiqueta">BEM-VINDO(A)!</p>
+
+                    <h2>Já tem uma conta?</h2>
+
+                    <p>
+                        Entre para continuar sua jornada de cuidado e acolhimento.
+                    </p>
+
+                    <button type="button" class="botao-contorno" id="irParaLogin">
+                        Entrar
+                    </button>
+
+                </div>
+
+
+                <div class="painel-conteudo painel-login">
+
+                    <p class="etiqueta painel-etiqueta">OLÁ!</p>
+
+                    <h2>Não tem uma conta?</h2>
+
+                    <p>
+                        Crie sua conta e dê o primeiro passo nessa jornada conosco.
+                    </p>
+
+                    <button type="button" class="botao-contorno" id="irParaCadastro">
+                        Criar uma conta
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+        <!-- FIM DO CARTÃO DE AUTENTICAÇÃO -->
+
+
+        <!-- =====================================
+             RECUPERAÇÃO DE SENHA
+        ====================================== -->
+
+        <section class="tela-secundaria escondida" id="telaRecuperacao">
+
+            <button type="button" class="voltar" id="voltarLogin">
+                ← Voltar para entrar
+            </button>
+
+            <div class="conteudo-secundario">
+
+                <p class="etiqueta">RECUPERAÇÃO DE ACESSO</p>
+
+                <h1>Esqueceu sua senha?</h1>
+
+                <p class="descricao">
+                    Digite o e-mail cadastrado na sua conta.
+                    Enviaremos as instruções para recuperar seu acesso.
+                </p>
+
+                <form id="formRecuperacao">
+
+                    <label for="emailRecuperacao">E-mail</label>
+
+                    <input
+                        type="email"
+                        id="emailRecuperacao"
+                        placeholder="Digite seu e-mail"
+                        required
+                    >
+
+                    <button type="submit" class="botao-principal">
+                        Enviar
+                    </button>
+
+                    <p class="mensagem" id="mensagemRecuperacao" aria-live="polite"></p>
+
+                </form>
+
+            </div>
+
+        </section>
+        <!-- FIM DA RECUPERAÇÃO DE SENHA -->
+
+
+
+
+
+    </main>
+
+
+    <footer class="rodape">
+        Um espaço de acolhimento e cuidado.
+    </footer>
+
+
+</body>
+</html>

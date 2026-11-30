@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#f7f2ea">
+<title>Painel administrativo | Natália Souza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><script src="admin.js" defer></script>
+</head><body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="../index.html"><img src="../imagens/logo.webp" alt="Logo Natália Souza"><span><strong>Natália Souza</strong><small>Psicologia</small></span></a>
+<div class="menu-caption">MENU PRINCIPAL</div>
+<nav class="side-nav" aria-label="Menu administrativo">
+<button class="nav-link active" data-view="inicio"><span class="nav-icon">⌂</span>Visão geral</button>
+<button class="nav-link" data-view="agenda"><span class="nav-icon">▦</span>Agenda</button>
+<button class="nav-link" data-view="pacientes"><span class="nav-icon">♧</span>Pacientes</button>
+<button class="nav-link" data-view="atendimentos"><span class="nav-icon">♡</span>Atendimentos</button>
+</nav><div class="sidebar-bottom">
+<div class="support-card"><span class="support-flower">✿</span><strong>Um espaço de cuidado</strong><p>Organize sua rotina e acolha cada história.</p></div>
+<button class="nav-link" data-view="configuracoes"><span class="nav-icon">⚙</span>Configurações</button>
+<a class="back-link" href="../index.html">← Voltar ao site</a>
+</div></aside>
+<main class="main-content"><header class="topbar">
+<button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button>
+<div class="breadcrumb">Área administrativa <span>/</span> <strong id="breadcrumbCurrent">Visão geral</strong></div>
+<div class="topbar-user"><div class="user-avatar" id="userAvatar">NS</div><div class="user-info"><strong id="adminName">Carregando…</strong><small>Área administrativa</small></div><button class="text-button" id="logoutButton" type="button">Sair</button></div>
+</header>
+<section class="page-content" id="view-inicio">
+<div class="welcome-row"><div><p class="eyebrow" id="todayLabel">GESTÃO DE ATENDIMENTOS</p><h1>Olá, <span id="welcomeName">Natália</span>.</h1><p class="welcome-text">Aqui está um resumo da sua rotina de atendimentos.</p></div><button class="primary-button" data-go="agenda">Ver agenda completa →</button></div>
+<div class="stats-grid">
+<article class="stat-card"><div class="stat-top"><span>Consultas hoje</span><span class="stat-icon">▦</span></div><strong class="stat-number" id="todayCount">—</strong><small>Na agenda de hoje</small></article>
+<article class="stat-card"><div class="stat-top"><span>Próximos atendimentos</span><span class="stat-icon">◷</span></div><strong class="stat-number" id="upcomingCount">—</strong><small>Confirmados e pendentes</small></article>
+<article class="stat-card"><div class="stat-top"><span>Pacientes cadastrados</span><span class="stat-icon">♧</span></div><strong class="stat-number" id="patientCount">—</strong><small>Com agendamentos registrados</small></article>
+<article class="stat-card"><div class="stat-top"><span>Solicitações pendentes</span><span class="stat-icon">!</span></div><strong class="stat-number" id="pendingCount">—</strong><small>Aguardando confirmação</small></article>
+</div>
+<div class="content-grid"><section class="panel"><div class="panel-heading"><div><p class="eyebrow">SUA ROTINA</p><h2>Agenda de hoje</h2></div><button class="text-button" data-go="agenda">Ver agenda completa →</button></div><div class="appointment-list" id="todayAppointments"><p class="welcome-text">Carregando agenda…</p></div></section>
+<section class="panel"><div class="panel-heading"><div><p class="eyebrow">ACOMPANHAMENTO</p><h2>Resumo da semana</h2></div></div><div class="week-summary" id="weekSummary"></div><div class="note-card"><span>✿</span><p><strong>Atenção</strong><br><span id="pendingNote">Carregando solicitações pendentes…</span></p></div></section></div>
+<p class="prototype-note" id="dashboardFeedback" role="status"></p>
+</section>
+<section class="page-content agenda-page" id="view-agenda" hidden>
+<div class="agenda-title-row"><div><p class="eyebrow">ORGANIZAÇÃO DA ROTINA</p><h1>Minha agenda<span>.</span></h1><p class="welcome-text">Visualize os atendimentos registrados no sistema.</p></div><button class="primary-button" id="agendaRefresh">Atualizar agenda ↻</button></div>
+<section class="panel calendar-panel"><div class="calendar-toolbar"><div class="week-navigation"><button class="calendar-arrow" id="previousWeek" aria-label="Semana anterior">‹</button><button class="calendar-arrow" id="nextWeek" aria-label="Próxima semana">›</button><h2 id="weekRange">Semana atual</h2><button class="today-button" id="currentWeek">Hoje</button></div><div class="calendar-legend"><span><i class="legend-dot terracotta-dot"></i>Online</span><span><i class="legend-dot green-dot"></i>Presencial</span></div></div>
+<div class="calendar-scroll"><div class="week-calendar" id="weekCalendar"></div></div><p class="calendar-footnote">A agenda exibe apenas solicitações e consultas registradas no sistema.</p></section>
+</section>
+<section class="page-content placeholder-view" id="view-pacientes" hidden><p class="eyebrow">CADASTROS</p><h1>Pacientes<span>.</span></h1><p class="welcome-text">Pacientes identificados a partir dos agendamentos registrados.</p><section class="panel" style="margin-top:25px"><div class="panel-heading"><div><h2>Lista de pacientes</h2><p class="welcome-text" id="patientsDescription">Carregando cadastros…</p></div><button class="text-button" id="patientsRefresh">Atualizar ↻</button></div><div id="patientsList" class="appointment-list"></div></section></section>
+<section class="page-content placeholder-view" id="view-atendimentos" hidden><p class="eyebrow">ACOMPANHAMENTO</p><h1>Atendimentos<span>.</span></h1><p class="welcome-text">Consulte solicitações e atualize a situação das consultas.</p><section class="panel" style="margin-top:25px"><div class="panel-heading"><div><h2>Todos os agendamentos</h2><p class="welcome-text" id="attendanceDescription">Carregando atendimentos…</p></div><label class="filter-label">Situação <select id="statusFilter"><option value="">Todas</option><option value="pending">Pendentes</option><option value="confirmed">Confirmados</option><option value="completed">Concluídos</option><option value="cancelled">Cancelados</option></select></label></div><p id="attendanceFeedback" class="prototype-note" role="status"></p><div id="attendanceList" class="appointment-list"></div></section></section>
+<section class="page-content placeholder-view" id="view-configuracoes" hidden><p class="eyebrow">PREFERÊNCIAS</p><h1>Configurações<span>.</span></h1><p class="welcome-text">Gerencie os bloqueios da agenda para feriados, férias e indisponibilidades.</p><section class="panel" style="margin-top:25px"><div class="panel-heading"><div><h2>Bloqueios de agenda</h2><p class="welcome-text">Os períodos bloqueados deixam de aparecer para novos agendamentos.</p></div></div><form id="blockForm" class="calendar-toolbar" style="justify-content:flex-start;flex-wrap:wrap"><label class="filter-label">Data <input type="date" id="blockDate" required></label><label class="filter-label">Horário <select id="blockTime"><option value="">Dia inteiro</option></select></label><label class="filter-label">Motivo <input id="blockReason" maxlength="120" placeholder="Opcional"></label><button class="primary-button" type="submit">＋ Criar bloqueio</button></form><p id="blockFeedback" class="prototype-note" role="status"></p><div id="blocksList" class="appointment-list"></div></section></section>
+</main></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body></html>

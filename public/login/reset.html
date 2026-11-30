@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+    <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f2ea">
+  <title>Redefinir senha | Natália Souza</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Lato:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/login.css">
+  <style>
+    .reset-card{width:min(100%,520px);margin:auto;padding:clamp(28px,5vw,52px);background:#fffaf4;border:1px solid #d9c9b7;border-radius:24px;box-shadow:0 20px 60px #4a332b12}
+    .reset-card h1{font-size:clamp(2.2rem,5vw,3rem);margin:.3rem 0 1rem}
+    .reset-card p{line-height:1.7;color:#806d60;margin-bottom:1.5rem}
+    .reset-card label{display:block;margin:16px 0 7px;font-weight:600}
+    .reset-card input{width:100%;padding:14px 16px;border:1px solid #d9c9b7;border-radius:12px;background:#fff;font:inherit}
+    .reset-card button{width:100%;margin-top:22px;border:0;border-radius:999px;padding:15px;background:#bd5d4b;color:white;font:inherit;font-weight:700;cursor:pointer}
+    .reset-card button:disabled{opacity:.65;cursor:wait}
+    .reset-message{min-height:24px;margin-top:16px!important;font-size:.95rem}
+    .reset-back{display:inline-block;margin-bottom:25px;color:#806d60;text-decoration:none}
+  </style>
+  <script src="js/reset.js" defer></script>
+</head>
+<body>
+  <header class="cabecalho">
+    <a href="../index.html" class="marca">
+      <span class="logo"><img src="../imagens/logo.webp" alt=""></span>
+      <span class="marca-texto"><strong>Natália Souza</strong><small>Psicóloga</small></span>
+    </a>
+  </header>
+  <main class="pagina">
+    <section class="reset-card">
+      <a class="reset-back" href="login.html">← Voltar para entrar</a>
+      <p class="etiqueta">RECUPERAÇÃO DE ACESSO</p>
+      <h1>Crie uma nova senha</h1>
+      <p>Escolha uma senha com pelo menos 8 caracteres para recuperar o acesso à sua conta.</p>
+      <form id="formReset">
+        <label for="novaSenha">Nova senha</label>
+        <input id="novaSenha" type="password" minlength="8" autocomplete="new-password" required>
+        <label for="confirmarSenha">Confirme a nova senha</label>
+        <input id="confirmarSenha" type="password" minlength="8" autocomplete="new-password" required>
+        <button type="submit">Salvar nova senha</button>
+        <p class="reset-message" id="mensagemReset" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <footer class="rodape">Um espaço de acolhimento e cuidado.</footer>
+</body>
+</html>

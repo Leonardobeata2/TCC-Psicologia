@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex"><meta name="theme-color" content="#f7f2ea">
+  <title>Área do paciente | Natália Souza</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Lato:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="../index.html"><img src="../imagens/logo.webp" alt=""><span><strong>Natália Souza</strong><small>Área do paciente</small></span></a><nav><a href="../agendamento/index.html">Novo agendamento</a><button id="logout">Sair</button></nav></header>
+<main class="container">
+<section class="welcome"><p class="eyebrow">SEU ESPAÇO DE CUIDADO</p><h1>Olá, <span id="patientName">…</span></h1><p>Acompanhe seus horários e gerencie suas consultas por aqui.</p><a class="primary" href="../agendamento/index.html">Solicitar uma consulta</a></section>
+<section class="panel"><div class="panel-heading"><div><p class="eyebrow">AGENDA</p><h2>Minhas consultas</h2></div><button id="refresh">Atualizar</button></div><p id="feedback" role="status"></p><div id="appointments" class="appointments"><p class="empty">Carregando suas consultas…</p></div></section>
+<section class="notice"><strong>Precisa de ajuda?</strong><p>Para dúvidas sobre sua consulta, entre em contato diretamente com a profissional. Cancelamentos e remarcações devem ser solicitados com pelo menos <b id="deadline">24 horas</b> de antecedência.</p></section>
+</main><footer>Suas informações são confidenciais. Utilize esta área em um dispositivo seguro.</footer>
+<dialog id="rescheduleDialog"><form id="rescheduleForm"><button type="button" class="close" id="closeDialog" aria-label="Fechar">×</button><p class="eyebrow">ALTERAR HORÁRIO</p><h2>Remarcar consulta</h2><input type="hidden" id="appointmentId"><label for="newDate">Nova data</label><input id="newDate" type="date" required><label for="newTime">Horário disponível</label><select id="newTime" required><option value="">Selecione uma data primeiro</option></select><p id="dialogFeedback" role="status"></p><button class="primary" type="submit">Confirmar remarcação</button></form></dialog>
+</body></html>

@@ -1,0 +1,828 @@
+/* =====================================
+   1. VARIÁVEIS
+===================================== */
+
+:root {
+    --fonte-titulo: 'Cormorant Garamond', serif;
+    --fonte-texto: 'Lato', sans-serif;
+
+    --fundo: #f7f2ea;
+    --bege: #dcc7ad;
+    --bege-claro: #eee3d5;
+    --terracota: #bd5d4b;
+    --terracota-escuro: #a94e3e;
+    --verde: #9aa881;
+    --verde-claro: #dce1cf;
+    --texto: #4a332b;
+    --texto-suave: #806d60;
+    --branco: #fffaf4;
+    --borda: #d9c9b7;
+}
+
+
+/* =====================================
+   2. CONFIGURAÇÕES GERAIS
+===================================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: var(--fonte-texto);
+    display: flex;
+    flex-direction: column;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+h1,
+h2 {
+    font-family: var(--fonte-titulo);
+    font-weight: 500;
+}
+
+
+/* =====================================
+   3. CABEÇALHO
+===================================== */
+
+.cabecalho {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 5%;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--verde);
+    color: white;
+    font-size: 27px;
+}
+
+.logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.marca-texto {
+    display: flex;
+    flex-direction: column;
+}
+
+.marca-texto strong {
+    font-family: var(--fonte-titulo);
+    font-size: 23px;
+    font-weight: 500;
+}
+
+.marca-texto small {
+    font-size: 12px;
+}
+
+.voltar-site {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 9px 15px 9px 10px;
+
+    border: 1px solid var(--borda);
+    border-radius: 30px;
+
+    background: var(--bege-claro);
+    color: var(--texto);
+
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    transition: background 0.25s ease,
+                color 0.25s ease,
+                transform 0.25s ease;
+}
+
+.voltar-site svg {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.voltar-site:hover {
+    background: var(--terracota);
+    border-color: var(--terracota);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.voltar-site:focus-visible {
+    outline: 3px solid rgba(189, 93, 75, 0.3);
+    outline-offset: 3px;
+}
+
+
+/* =====================================
+   4. ÁREA PRINCIPAL
+===================================== */
+
+.pagina {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 20px 45px;
+}
+
+.cartao-autenticacao,
+.tela-secundaria {
+    position: relative;
+    width: min(100%, 950px);
+    min-height: 570px;
+    overflow: hidden;
+    border-radius: 15px;
+    background: var(--branco);
+    box-shadow: 0 12px 35px rgba(74, 51, 43, 0.08);
+}
+
+
+/* =====================================
+   5. FORMULÁRIOS
+===================================== */
+
+.formulario-container {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 45px;
+    transition: all 0.7s ease-in-out;
+}
+
+.cadastro-container {
+    left: 0;
+    opacity: 1;
+    z-index: 2;
+}
+
+.login-container {
+    right: 0;
+    opacity: 1;
+    z-index: 1;
+}
+
+.formulario {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 350px;
+    display: flex;
+    flex-direction: column;
+}
+
+.etiqueta {
+    margin-bottom: 12px;
+    color: var(--terracota);
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: 600;
+}
+
+.formulario h1,
+.conteudo-secundario h1 {
+    margin-bottom: 8px;
+    font-size: clamp(35px, 4vw, 46px);
+}
+
+.descricao {
+    margin-bottom: 25px;
+    color: var(--texto-suave);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.formulario label,
+.conteudo-secundario label {
+    margin: 12px 0 7px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.formulario input,
+.conteudo-secundario input {
+    width: 100%;
+    height: 43px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    outline: none;
+    background: var(--bege);
+    color: var(--texto);
+    font-size: 13px;
+    transition: border 0.2s, box-shadow 0.2s;
+}
+
+.formulario input::placeholder,
+.conteudo-secundario input::placeholder {
+    color: #927d68;
+}
+
+.formulario input:focus,
+.conteudo-secundario input:focus {
+    border-color: var(--terracota);
+    box-shadow: 0 0 0 3px rgba(189, 93, 75, 0.12);
+}
+
+
+/* =====================================
+   6. CAMPO DE SENHA E ÍCONE DE OLHO
+===================================== */
+
+.campo-senha {
+    position: relative;
+    width: 100%;
+}
+
+.campo-senha input {
+    padding-right: 48px;
+}
+
+.mostrar-senha {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--texto-suave);
+    cursor: pointer;
+}
+
+.mostrar-senha:hover {
+    color: var(--terracota);
+}
+
+.icone-olho {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+/* =====================================
+   7. BOTÃO PRINCIPAL
+===================================== */
+
+.botao-principal {
+    min-height: 43px;
+    margin-top: 22px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 7px;
+    background: var(--terracota);
+    color: white;
+    font-size: 14px;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.botao-principal:hover {
+    background: var(--terracota-escuro);
+    transform: translateY(-1px);
+}
+
+
+/* =====================================
+   8. BOTÃO GOOGLE
+===================================== */
+
+.botao-google {
+    width: 100%;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border: none;
+    border-radius: 7px;
+    background: var(--bege);
+    color: var(--texto);
+    font-size: 13px;
+}
+
+.botao-google:hover {
+    background: #d2b99c;
+}
+
+.google-icone {
+    width: 25px;
+    height: 25px;
+    flex-shrink: 0;
+}
+
+
+.separador {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 17px 0 5px;
+    color: var(--texto-suave);
+    font-size: 11px;
+}
+
+.separador::before,
+.separador::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--borda);
+}
+
+.link-esqueci {
+    align-self: flex-end;
+    margin-top: 12px;
+    border: none;
+    background: transparent;
+    color: var(--terracota);
+    font-size: 12px;
+}
+
+.link-esqueci:hover {
+    text-decoration: underline;
+}
+
+.mensagem {
+    min-height: 18px;
+    margin-top: 12px;
+    color: var(--terracota-escuro);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+
+/* =====================================
+   10. PAINEL DESLIZANTE
+===================================== */
+
+.painel-deslizante {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 5;
+    width: 50%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(
+        110deg,
+        var(--bege) 0%,
+        #d8a98d 45%,
+        var(--terracota) 100%
+    );
+    color: white;
+    transition: transform 0.7s ease-in-out;
+}
+
+/* Ramos decorativos do painel colorido */
+.ramo-painel {
+    position: absolute;
+    bottom: -30px;
+    width: 680px;
+    height: auto;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Cadastro: ramo mais para o canto inferior direito */
+.ramo-painel-cadastro {
+    right: -255px;
+    transform: scaleX(-1);
+}
+
+/* Login: ramo mais para o canto inferior esquerdo */
+.ramo-painel-login {
+    left: -255px;
+    transform: none;
+    opacity: 0;
+}
+
+/* Quando o painel estiver no lado do login */
+.cartao-autenticacao.modo-login .ramo-painel-cadastro {
+    opacity: 0;
+}
+
+.cartao-autenticacao.modo-login .ramo-painel-login {
+    opacity: 1;
+}
+
+.painel-conteudo {
+    position: absolute;
+    width: 100%;
+    padding: 45px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: opacity 0.4s ease, transform 0.7s ease;
+}
+
+.painel-conteudo h2 {
+    margin-bottom: 15px;
+    font-size: clamp(30px, 3.5vw, 40px);
+}
+
+.painel-conteudo p:not(.etiqueta) {
+    max-width: 280px;
+    margin-bottom: 25px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.painel-etiqueta {
+    color: white;
+}
+
+.painel-login {
+    opacity: 0;
+    transform: translateX(35px);
+    pointer-events: none;
+}
+
+.painel-cadastro {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.botao-contorno {
+    min-width: 150px;
+    min-height: 42px;
+    padding: 10px 22px;
+    border: 1px solid white;
+    border-radius: 25px;
+    background: transparent;
+    color: white;
+    font-size: 14px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.botao-contorno:hover {
+    background: white;
+    color: var(--terracota);
+}
+
+
+/* =====================================
+   11. ESTADO: PAINEL NO OUTRO LADO
+===================================== */
+
+.cartao-autenticacao.modo-login .painel-deslizante {
+    transform: translateX(-100%);
+}
+
+.cartao-autenticacao.modo-login .painel-cadastro {
+    opacity: 0;
+    transform: translateX(-35px);
+    pointer-events: none;
+}
+
+.cartao-autenticacao.modo-login .painel-login {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+}
+
+.cartao-autenticacao.modo-login .cadastro-container {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.cartao-autenticacao.modo-login .login-container {
+    z-index: 3;
+}
+
+
+/* =====================================
+   12. TELAS SECUNDÁRIAS
+===================================== */
+
+.tela-secundaria {
+    min-height: 480px;
+    padding: 55px;
+    background: linear-gradient(
+        100deg,
+        var(--bege) 0%,
+        var(--bege-claro) 45%,
+        var(--fundo) 100%
+    );
+}
+
+.escondida {
+    display: none !important;
+}
+
+.voltar {
+    border: none;
+    background: transparent;
+    color: var(--terracota);
+    font-size: 13px;
+}
+
+.voltar:hover {
+    text-decoration: underline;
+}
+
+.conteudo-secundario {
+    width: min(100%, 430px);
+    margin-top: 55px;
+}
+
+.conteudo-secundario .descricao {
+    max-width: 390px;
+}
+
+.conteudo-secundario form {
+    width: 100%;
+    max-width: 350px;
+}
+
+.conteudo-secundario .botao-principal {
+    width: 120px;
+    display: block;
+    margin-top: 28px;
+}
+
+
+/* =====================================
+   13. TELA DO APLICATIVO
+===================================== */
+
+.tela-app {
+    text-align: center;
+    padding-top: 75px;
+}
+
+.tela-app h1 {
+    font-size: clamp(35px, 5vw, 48px);
+}
+
+.tela-app .descricao {
+    margin: 12px auto 25px;
+}
+
+.area-qr {
+    display: flex;
+    justify-content: center;
+    margin: 25px 0;
+}
+
+.qr-placeholder {
+    width: 190px;
+    height: 190px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    border: 2px dashed var(--verde);
+    border-radius: 12px;
+    background: rgba(255, 250, 244, 0.65);
+    color: var(--texto-suave);
+}
+
+.qr-placeholder span {
+    font-size: 45px;
+    font-weight: 700;
+    color: var(--verde);
+}
+
+.qr-placeholder small {
+    font-size: 11px;
+}
+
+
+/* =====================================
+   14. RODAPÉ
+===================================== */
+
+.rodape {
+    padding: 15px 20px 25px;
+    text-align: center;
+    color: var(--texto-suave);
+    font-size: 11px;
+}
+
+
+/* =====================================
+   15. RESPONSIVIDADE
+===================================== */
+
+@media (max-width: 700px) {
+
+    .cabecalho {
+        padding: 16px 5%;
+    }
+
+    .logo {
+        width: 42px;
+        height: 42px;
+    }
+
+    .marca-texto strong {
+        font-size: 19px;
+    }
+
+    .voltar-site {
+        font-size: 11px;
+    }
+
+    .pagina {
+        padding: 15px 12px 30px;
+    }
+
+    .cartao-autenticacao {
+        min-height: 720px;
+    }
+
+    .formulario-container {
+        width: 100%;
+        height: 68%;
+        padding: 25px;
+        align-items: flex-start;
+        overflow-y: auto;
+    }
+
+    .cadastro-container {
+        top: 0;
+    }
+
+    .login-container {
+        top: 0;
+    }
+
+    .formulario {
+        max-width: 390px;
+        margin: 0 auto;
+    }
+
+    .ramo-formulario {
+        width: 100px;
+    }
+
+    .painel-deslizante {
+        top: 68%;
+        left: 0;
+        width: 100%;
+        height: 32%;
+        transform: none;
+    }
+
+    .cartao-autenticacao.modo-login .painel-deslizante {
+        transform: none;
+    }
+
+    .cartao-autenticacao.modo-login .cadastro-container {
+        opacity: 0;
+    }
+
+    .cartao-autenticacao.modo-login .login-container {
+        opacity: 1;
+    }
+
+    .painel-conteudo {
+        padding: 15px 20px;
+    }
+
+    .painel-conteudo h2 {
+        font-size: 29px;
+        margin-bottom: 5px;
+    }
+
+    .painel-conteudo p:not(.etiqueta) {
+        margin-bottom: 10px;
+        font-size: 12px;
+    }
+
+    .painel-conteudo .etiqueta {
+        margin-bottom: 5px;
+    }
+
+    .botao-contorno {
+        min-height: 36px;
+        min-width: 135px;
+        padding: 7px 15px;
+    }
+
+    .tela-secundaria {
+        min-height: 530px;
+        padding: 30px 22px;
+    }
+
+    .conteudo-secundario {
+        margin-top: 55px;
+    }
+
+    .tela-app {
+        padding-top: 65px;
+    }
+}
+
+
+@media (max-width: 380px) {
+
+    .voltar-site {
+        font-size: 10px;
+    }
+
+    .formulario-container {
+        padding: 20px;
+    }
+
+    .formulario h1 {
+        font-size: 34px;
+    }
+
+    .painel-conteudo h2 {
+        font-size: 25px;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+    }
+}
+
+
+/* Estados de interação e retorno dos formulários */
+.botao-principal:disabled,
+.botao-google:disabled {
+    opacity: .68;
+    cursor: wait;
+    transform: none;
+}
+.botao-principal:focus-visible,
+.botao-google:focus-visible,
+.mostrar-senha:focus-visible,
+.link-esqueci:focus-visible,
+.botao-contorno:focus-visible {
+    outline: 3px solid rgba(189, 93, 75, .28);
+    outline-offset: 3px;
+}
+.mensagem-sucesso { color: #52704c; }
+.mensagem-erro { color: #a33; }
