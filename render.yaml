@@ -4,7 +4,7 @@ services:
   - type: web
     name: tcc-psicologia
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
