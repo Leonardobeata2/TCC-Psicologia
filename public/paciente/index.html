@@ -1,19 +1,161 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex"><meta name="theme-color" content="#f7f2ea">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f7f2ea">
   <title>Área do paciente | Natália Souza</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Lato:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="../index.html"><img src="../imagens/logo.webp" alt=""><span><strong>Natália Souza</strong><small>Área do paciente</small></span></a><nav><a href="../agendamento/index.html">Novo agendamento</a><button id="logout">Sair</button></nav></header>
-<main class="container">
-<section class="welcome"><p class="eyebrow">SEU ESPAÇO DE CUIDADO</p><h1>Olá, <span id="patientName">…</span></h1><p>Acompanhe seus horários e gerencie suas consultas por aqui.</p><a class="primary" href="../agendamento/index.html">Solicitar uma consulta</a></section>
-<section class="panel"><div class="panel-heading"><div><p class="eyebrow">AGENDA</p><h2>Minhas consultas</h2></div><button id="refresh">Atualizar</button></div><p id="feedback" role="status"></p><div id="appointments" class="appointments"><p class="empty">Carregando suas consultas…</p></div></section>
-<section class="notice"><strong>Precisa de ajuda?</strong><p>Para dúvidas sobre sua consulta, entre em contato diretamente com a profissional. Cancelamentos e remarcações devem ser solicitados com pelo menos <b id="deadline">24 horas</b> de antecedência.</p></section>
-</main><footer>Suas informações são confidenciais. Utilize esta área em um dispositivo seguro.</footer>
-<dialog id="rescheduleDialog"><form id="rescheduleForm"><button type="button" class="close" id="closeDialog" aria-label="Fechar">×</button><p class="eyebrow">ALTERAR HORÁRIO</p><h2>Remarcar consulta</h2><input type="hidden" id="appointmentId"><label for="newDate">Nova data</label><input id="newDate" type="date" required><label for="newTime">Horário disponível</label><select id="newTime" required><option value="">Selecione uma data primeiro</option></select><p id="dialogFeedback" role="status"></p><button class="primary" type="submit">Confirmar remarcação</button></form></dialog>
-</body></html>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html" aria-label="Natália Souza — página inicial">
+        <img src="../imagens/logo.webp" alt="">
+        <span><strong>Natália Souza</strong><small>Área do paciente</small></span>
+      </a>
+      <nav aria-label="Navegação da conta">
+        <a class="nav-home" href="../index.html">Página inicial</a>
+        <a class="button button-outline nav-book" href="../agendamento/index.html">Novo agendamento</a>
+        <button id="logout" class="logout-button" type="button">Sair</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <section class="welcome" aria-labelledby="welcomeTitle">
+      <div>
+        <p class="eyebrow">SEU ESPAÇO DE CUIDADO</p>
+        <h1 id="welcomeTitle">Olá, <span id="patientName">…</span>!</h1>
+        <p class="welcome-copy">Um espaço para acompanhar seus horários e cuidar de você com tranquilidade.</p>
+        <p id="todayDate" class="today-date"></p>
+      </div>
+      <a class="button button-primary" href="../agendamento/index.html">
+        <span class="plus-icon" aria-hidden="true">+</span>
+        Solicitar uma consulta
+      </a>
+    </section>
+
+    <section class="overview" aria-label="Resumo das consultas">
+      <article id="nextAppointment" class="next-card" aria-live="polite">
+        <div class="next-card-heading">
+          <p class="eyebrow">PRÓXIMA CONSULTA</p>
+          <span id="nextStatus" class="status status-pending">Carregando</span>
+        </div>
+        <div class="next-card-body">
+          <div class="date-tile" aria-hidden="true">
+            <span id="nextDay" class="date-day">—</span>
+            <span id="nextMonth" class="date-month">---</span>
+          </div>
+          <div class="next-details">
+            <p id="nextWeekday" class="next-weekday"></p>
+            <h2 id="nextTime">Buscando seus horários…</h2>
+            <p id="nextModality" class="next-modality"></p>
+          </div>
+        </div>
+        <div id="nextFooter" class="next-card-footer">
+          <a href="../agendamento/index.html">Ver opções de horário <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-green" aria-hidden="true">◷</span>
+          <p>Próximas consultas</p>
+          <strong id="upcomingCount">—</strong>
+          <small>Agendamentos futuros</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-terra" aria-hidden="true">✓</span>
+          <p>Concluídas</p>
+          <strong id="completedCount">—</strong>
+          <small>Consultas realizadas</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-sand" aria-hidden="true">✦</span>
+          <p>Total de consultas</p>
+          <strong id="totalCount">—</strong>
+          <small>No seu histórico</small>
+        </article>
+      </div>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel" aria-labelledby="upcomingTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SUA AGENDA</p>
+            <h2 id="upcomingTitle">Próximas consultas</h2>
+          </div>
+          <button id="refresh" class="icon-button" type="button" aria-label="Atualizar consultas" title="Atualizar consultas">
+            <span aria-hidden="true">↻</span>
+          </button>
+        </div>
+        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+        <div id="upcomingAppointments" class="appointment-list">
+          <p class="loading-state">Carregando sua agenda…</p>
+        </div>
+      </section>
+
+      <aside class="side-column">
+        <section class="help-card" aria-labelledby="helpTitle">
+          <span class="help-flower" aria-hidden="true">✿</span>
+          <p class="eyebrow">ESTAMOS AQUI</p>
+          <h2 id="helpTitle">Um passo de cada vez.</h2>
+          <p>Seu processo de cuidado acontece no seu tempo. Organize seus horários com calma e conte com este espaço para acompanhar suas consultas.</p>
+          <a href="../agendamento/index.html">Encontrar um horário <span aria-hidden="true">→</span></a>
+        </section>
+        <section class="privacy-card">
+          <span class="privacy-icon" aria-hidden="true">♡</span>
+          <div>
+            <strong>Seu espaço é confidencial</strong>
+            <p>Use sua conta em um dispositivo seguro e saia ao terminar.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="panel history-panel" aria-labelledby="historyTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SEU CAMINHO</p>
+          <h2 id="historyTitle">Histórico de consultas</h2>
+        </div>
+        <span id="historyCount" class="count-pill">0 consultas</span>
+      </div>
+      <div id="historyAppointments" class="appointment-list history-list">
+        <p class="loading-state">Carregando seu histórico…</p>
+      </div>
+    </section>
+
+    <p class="cancellation-note">
+      Cancelamentos e remarcações podem ser feitos com pelo menos
+      <strong id="deadline">24 horas</strong> de antecedência.
+    </p>
+  </main>
+
+  <footer class="footer">Natália Souza <span aria-hidden="true">·</span> Psicologia com acolhimento</footer>
+
+  <dialog id="rescheduleDialog" aria-labelledby="dialogTitle">
+    <form id="rescheduleForm">
+      <button type="button" class="close-button" id="closeDialog" aria-label="Fechar">×</button>
+      <p class="eyebrow">ALTERAR HORÁRIO</p>
+      <h2 id="dialogTitle">Remarcar consulta</h2>
+      <input type="hidden" id="appointmentId">
+      <label for="newDate">Nova data</label>
+      <input id="newDate" type="date" required>
+      <label for="newTime">Horário disponível</label>
+      <select id="newTime" required>
+        <option value="">Selecione uma data primeiro</option>
+      </select>
+      <p id="dialogFeedback" class="feedback" role="status" aria-live="polite"></p>
+      <button class="button button-primary" type="submit">Confirmar remarcação</button>
+    </form>
+  </dialog>
+</body>
+</html>
