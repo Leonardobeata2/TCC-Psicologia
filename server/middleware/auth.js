@@ -25,28 +25,37 @@ function clearSession(res) {
 
 // Lê o token do cookie (ou do cabeçalho Authorization) e carrega o usuário ATUAL do banco,
 // de modo que mudanças de papel e troca de senha valham imediatamente.
-function loadUser(req) {
+async function loadUser(req) {
   const token = req.cookies?.[COOKIE] || req.headers.authorization?.replace(/^Bearer\s+/i, '');
   if (!token) return null;
+  let payload;
   try {
-    const payload = jwt.verify(token, config.jwtSecret);
-    const user = db.prepare('SELECT id,name,email,role,token_version,email_verified,created_at FROM users WHERE id = ?').get(payload.id);
-    if (!user || user.token_version !== (payload.tv || 0)) return null;
-    return user;
+    payload = jwt.verify(token, config.jwtSecret);
   } catch {
     return null;
   }
+  const user = await db.one('SELECT id,name,email,role,token_version,email_verified,created_at FROM users WHERE id = $1', [payload.id]);
+  if (!user || user.token_version !== (payload.tv || 0)) return null;
+  return user;
 }
 
-function optionalAuth(req, res, next) {
-  req.user = loadUser(req);
-  next();
+async function optionalAuth(req, res, next) {
+  try {
+    req.user = await loadUser(req);
+    next();
+  } catch (error) {
+    next(error);
+  }
 }
 
-function requireAuth(req, res, next) {
-  req.user = loadUser(req);
-  if (!req.user) return res.status(401).json({ error: 'Faça login para continuar.' });
-  next();
+async function requireAuth(req, res, next) {
+  try {
+    req.user = await loadUser(req);
+    if (!req.user) return res.status(401).json({ error: 'Faça login para continuar.' });
+    next();
+  } catch (error) {
+    next(error);
+  }
 }
 
 function requireAdmin(req, res, next) {

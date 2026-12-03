@@ -38,9 +38,9 @@
       <p>Escolha uma senha com pelo menos 8 caracteres para recuperar o acesso à sua conta.</p>
       <form id="formReset">
         <label for="novaSenha">Nova senha</label>
-        <input id="novaSenha" type="password" minlength="8" autocomplete="new-password" required>
+        <input id="novaSenha" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
         <label for="confirmarSenha">Confirme a nova senha</label>
-        <input id="confirmarSenha" type="password" minlength="8" autocomplete="new-password" required>
+        <input id="confirmarSenha" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
         <button type="submit">Salvar nova senha</button>
         <p class="reset-message" id="mensagemReset" aria-live="polite"></p>
       </form>

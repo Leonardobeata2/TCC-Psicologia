@@ -263,9 +263,13 @@ function telaData() {
     new Date().getMonth(),
     1
   );
+  const limiteMes = new Date();
+  limiteMes.setDate(limiteMes.getDate() + 180);
+  const ultimoMesPermitido = new Date(limiteMes.getFullYear(), limiteMes.getMonth(), 1);
 
   const mesAtual = new Date(estado.ano, estado.mes, 1);
   const podeVoltar = mesAtual > primeiroMesPermitido;
+  const podeAvancar = mesAtual < ultimoMesPermitido;
 
   return `
     <section class="tela">
@@ -287,7 +291,7 @@ function telaData() {
               <strong>${nomesMeses[estado.mes]} de ${estado.ano}</strong>
 
               <button type="button" data-action="mes-proximo"
-                aria-label="Próximo mês">›</button>
+                aria-label="Próximo mês" ${podeAvancar ? "" : "disabled"}>›</button>
             </div>
 
             <div class="dias-semana" aria-hidden="true">
@@ -504,6 +508,10 @@ function avancarMes(direcao) {
   );
 
   if (novoMes < primeiroMesPermitido) return;
+  const limiteMes = new Date();
+  limiteMes.setDate(limiteMes.getDate() + 180);
+  const ultimoMesPermitido = new Date(limiteMes.getFullYear(), limiteMes.getMonth(), 1);
+  if (novoMes > ultimoMesPermitido) return;
 
   estado.mes = novoMes.getMonth();
   estado.ano = novoMes.getFullYear();

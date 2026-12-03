@@ -1,5 +1,5 @@
-# Render Blueprint - site + API Node.js com SQLite em disco persistente.
-# O plano Starter é necessário para utilizar Persistent Disk.
+# Render Blueprint - site + API Node.js usando PostgreSQL no Supabase.
+# Supabase fornece o banco; não é necessário disco persistente para os dados.
 services:
   - type: web
     name: tcc-psicologia
@@ -8,10 +8,6 @@ services:
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
-    disk:
-      name: tcc-psicologia-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
@@ -31,10 +27,10 @@ services:
         value: "24"
       - key: REMINDER_POLL_MS
         value: "60000"
-      - key: DB_PATH
-        value: /var/data/database.sqlite
-      - key: BACKUP_DIR
-        value: /var/data/backups
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
       - key: BACKUP_RETENTION_DAYS
         value: "30"
       # Preencha no Dashboard do Render após criar o Blueprint.

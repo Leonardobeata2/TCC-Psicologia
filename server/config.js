@@ -8,6 +8,9 @@ const config = {
   isTest: env.NODE_ENV === 'test',
   port: Number(env.PORT || 3000),
   jwtSecret: env.JWT_SECRET,
+  databaseUrl: env.DATABASE_URL,
+  databaseSsl: env.DATABASE_SSL !== 'false',
+  databaseCaCert: env.DATABASE_CA_CERT,
   appUrl: (env.APP_URL || `http://localhost:${Number(env.PORT || 3000)}`).replace(/\/$/, ''),
   trustProxy: env.TRUST_PROXY, // ex.: "1" quando o site fica atrás de Nginx/Render/Railway
   timezone: env.TIMEZONE || 'America/Sao_Paulo',

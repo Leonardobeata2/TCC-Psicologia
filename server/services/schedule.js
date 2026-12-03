@@ -27,15 +27,18 @@ function isBookableDate(date) {
   return date > today && date <= addDays(today, config.maxDaysAhead);
 }
 
-function isBlocked(date, time) {
-  return Boolean(db.prepare('SELECT 1 FROM availability_blocks WHERE block_date = ? AND (block_time IS NULL OR block_time = ?)').get(date, time));
+async function isBlocked(date, time) {
+  return Boolean(await db.one('SELECT 1 FROM availability_blocks WHERE block_date = $1 AND (block_time IS NULL OR block_time = $2)', [date, time]));
 }
 
-function freeSlots(date) {
+async function freeSlots(date) {
   const booked = new Set(
-    db.prepare("SELECT appointment_time FROM appointments WHERE appointment_date = ? AND status != 'cancelled'").all(date).map((r) => r.appointment_time),
+    (await db.many("SELECT appointment_time FROM appointments WHERE appointment_date = $1 AND status <> 'cancelled'", [date])).map((r) => r.appointment_time),
   );
-  return config.slots.filter((slot) => !booked.has(slot) && !isBlocked(date, slot));
+  const blocks = await db.many('SELECT block_time FROM availability_blocks WHERE block_date = $1', [date]);
+  const blocked = new Set(blocks.filter((b) => b.block_time).map((b) => b.block_time));
+  const wholeDayBlocked = blocks.some((b) => !b.block_time);
+  return config.slots.filter((slot) => !booked.has(slot) && !wholeDayBlocked && !blocked.has(slot));
 }
 
 // Converte um horário civil da clínica para um instante UTC, considerando horário de verão.

@@ -1,35 +1,44 @@
 const express = require('express');
 const config = require('../config');
 const db = require('../db');
+const asyncHandler = require('../middleware/asyncHandler');
 const { optionalAuth, requireAuth } = require('../middleware/auth');
 const { validEmail, validName, normalizePhone } = require('../validators');
 const { isBookableDate, freeSlots, isBlocked, todayISO, clinicDateTimeToDate } = require('../services/schedule');
 const notifications = require('../services/notifications');
 
 const router = express.Router();
-const isConstraint = (e) => String(e?.code).includes('SQLITE_CONSTRAINT');
+const isConstraint = (error) => error?.code === '23505';
 
-function cancellationDeadline(a) {
-  return clinicDateTimeToDate(a.appointment_date, a.appointment_time).getTime() - config.cancellationMinHours * 60 * 60 * 1000;
+function cancellationDeadline(appointment) {
+  return clinicDateTimeToDate(appointment.appointment_date, appointment.appointment_time).getTime() - config.cancellationMinHours * 60 * 60 * 1000;
 }
-function canChange(a) {
-  return ['pending', 'confirmed'].includes(a.status) && Date.now() < cancellationDeadline(a);
+function canChange(appointment) {
+  return ['pending', 'confirmed'].includes(appointment.status) && Date.now() < cancellationDeadline(appointment);
 }
-
-function publicAppointment(a) {
-  return { id: a.id, name: a.name, email: a.email, phone: a.phone, modality: a.modality, date: a.appointment_date, time: a.appointment_time, status: a.status, canManage: canChange(a) };
+function publicAppointment(appointment) {
+  return {
+    id: appointment.id,
+    name: appointment.name,
+    email: appointment.email,
+    phone: appointment.phone,
+    modality: appointment.modality,
+    date: appointment.appointment_date,
+    time: appointment.appointment_time,
+    status: appointment.status,
+    canManage: canChange(appointment),
+  };
 }
 
 router.get('/policy', (req, res) => res.json({ cancellationMinHours: config.cancellationMinHours }));
 
-router.get('/availability', (req, res) => {
+router.get('/availability', asyncHandler(async (req, res) => {
   const date = String(req.query.date || '');
   if (!isBookableDate(date)) return res.status(400).json({ error: 'Data inválida. Escolha um dia útil futuro.' });
-  res.json({ date, slots: freeSlots(date) });
-});
+  res.json({ date, slots: await freeSlots(date) });
+}));
 
-router.post('/', optionalAuth, (req, res) => {
-  // Campo-isca (honeypot): invisível para pessoas, preenchido por robôs. Finge sucesso sem gravar nada.
+router.post('/', optionalAuth, asyncHandler(async (req, res) => {
   if (req.body.website) return res.status(201).json({ message: 'Solicitação de agendamento recebida! A profissional confirmará o horário.', appointment: { id: 0, status: 'pending' } });
 
   const name = String(req.body.name || '').trim();
@@ -42,64 +51,66 @@ router.post('/', optionalAuth, (req, res) => {
   if (!validName(name) || !validEmail(email) || !phone || !['online', 'presencial'].includes(modality) || !isBookableDate(date) || !config.slots.includes(time)) {
     return res.status(400).json({ error: 'Confira os dados e selecione um horário válido.' });
   }
-  if (isBlocked(date, time)) return res.status(409).json({ error: 'Este horário não está disponível. Escolha outro horário.' });
+  if (await isBlocked(date, time)) return res.status(409).json({ error: 'Este horário não está disponível. Escolha outro horário.' });
 
-  // Limite de pedidos ativos por e-mail: impede que uma pessoa (ou robô) ocupe a agenda inteira.
-  const active = db.prepare("SELECT COUNT(*) n FROM appointments WHERE lower(email)=? AND status IN ('pending','confirmed') AND appointment_date>=?").get(email, todayISO()).n;
+  const active = Number((await db.one(
+    "SELECT COUNT(*) AS n FROM appointments WHERE lower(email)=$1 AND status IN ('pending','confirmed') AND appointment_date >= $2",
+    [email, todayISO()],
+  )).n);
   if (active >= config.maxActivePerEmail) {
     return res.status(429).json({ error: `Você já tem ${active} agendamentos em andamento. Aguarde a confirmação ou cancele um deles para solicitar outro.` });
   }
 
   try {
-    const result = db.prepare('INSERT INTO appointments(user_id,name,email,phone,modality,appointment_date,appointment_time) VALUES(?,?,?,?,?,?,?)')
-      .run(req.user?.id ?? null, name, email, phone, modality, date, time);
-    const appointment = db.prepare('SELECT * FROM appointments WHERE id = ?').get(result.lastInsertRowid);
-    notifications.appointmentRequested(appointment).catch((e) => console.error(e));
+    const appointment = await db.one(
+      'INSERT INTO appointments(user_id,name,email,phone,modality,appointment_date,appointment_time) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *',
+      [req.user?.id ?? null, name, email, phone, modality, date, time],
+    );
+    notifications.appointmentRequested(appointment).catch((error) => console.error(error));
     res.status(201).json({ message: 'Solicitação de agendamento recebida! A profissional confirmará o horário.', appointment: publicAppointment(appointment) });
-  } catch (e) {
-    if (isConstraint(e)) return res.status(409).json({ error: 'Este horário acabou de ser reservado. Escolha outro horário.' });
-    console.error(e);
-    res.status(500).json({ error: 'Não foi possível salvar o agendamento.' });
+  } catch (error) {
+    if (isConstraint(error)) return res.status(409).json({ error: 'Este horário acabou de ser reservado. Escolha outro horário.' });
+    throw error;
   }
-});
+}));
 
-// Consultas da pessoa logada.
-router.get('/mine', requireAuth, (req, res) => {
-  const rows = db.prepare('SELECT * FROM appointments WHERE user_id = ? ORDER BY appointment_date DESC, appointment_time DESC').all(req.user.id);
+router.get('/mine', requireAuth, asyncHandler(async (req, res) => {
+  const rows = await db.many('SELECT * FROM appointments WHERE user_id=$1 ORDER BY appointment_date DESC,appointment_time DESC', [req.user.id]);
   res.json({ appointments: rows.map(publicAppointment) });
-});
+}));
 
-router.post('/:id/cancel', requireAuth, (req, res) => {
-  const appointment = db.prepare('SELECT * FROM appointments WHERE id = ? AND user_id = ?').get(Number(req.params.id), req.user.id);
+router.post('/:id/cancel', requireAuth, asyncHandler(async (req, res) => {
+  const id = Number(req.params.id);
+  const appointment = Number.isSafeInteger(id) ? await db.one('SELECT * FROM appointments WHERE id=$1 AND user_id=$2', [id, req.user.id]) : null;
   if (!appointment) return res.status(404).json({ error: 'Agendamento não encontrado.' });
   if (!canChange(appointment)) return res.status(409).json({ error: `Cancelamentos e remarcações precisam ser feitos com pelo menos ${config.cancellationMinHours} horas de antecedência.` });
-  db.prepare("UPDATE appointments SET status='cancelled' WHERE id = ?").run(appointment.id);
-  notifications.cancelledByPatient(appointment).catch((e) => console.error(e));
+  const result = await db.query("UPDATE appointments SET status='cancelled' WHERE id=$1 AND user_id=$2 AND status IN ('pending','confirmed')", [appointment.id, req.user.id]);
+  if (!result.rowCount) return res.status(409).json({ error: 'Não foi possível cancelar esta consulta.' });
+  notifications.cancelledByPatient(appointment).catch((error) => console.error(error));
   res.json({ message: 'Agendamento cancelado.' });
-});
+}));
 
-
-// Remarcação: mantém a consulta vinculada à conta e valida disponibilidade.
-router.patch('/:id/reschedule', requireAuth, (req, res) => {
-  const appointment = db.prepare('SELECT * FROM appointments WHERE id=? AND user_id=?').get(Number(req.params.id), req.user.id);
+router.patch('/:id/reschedule', requireAuth, asyncHandler(async (req, res) => {
+  const id = Number(req.params.id);
+  const appointment = Number.isSafeInteger(id) ? await db.one('SELECT * FROM appointments WHERE id=$1 AND user_id=$2', [id, req.user.id]) : null;
   if (!appointment) return res.status(404).json({ error: 'Agendamento não encontrado.' });
   if (!canChange(appointment)) return res.status(409).json({ error: `Remarcações precisam ser feitas com pelo menos ${config.cancellationMinHours} horas de antecedência.` });
   const date = String(req.body.date || '');
   const time = String(req.body.time || '');
   if (!isBookableDate(date) || !config.slots.includes(time)) return res.status(400).json({ error: 'Escolha uma data e um horário válidos.' });
-  if (isBlocked(date, time)) return res.status(409).json({ error: 'Este horário está bloqueado. Escolha outro.' });
+  if (await isBlocked(date, time)) return res.status(409).json({ error: 'Este horário está bloqueado. Escolha outro.' });
   try {
-    const update = db.prepare("UPDATE appointments SET appointment_date=?, appointment_time=?, reminder_sent=0 WHERE id=? AND user_id=? AND status IN ('pending','confirmed')")
-      .run(date, time, appointment.id, req.user.id);
-    if (!update.changes) return res.status(409).json({ error: 'Não foi possível remarcar esta consulta.' });
-    const updated = db.prepare('SELECT * FROM appointments WHERE id=?').get(appointment.id);
-    notifications.rescheduled(updated, appointment).catch((e) => console.error(e));
+    const updated = await db.one(
+      "UPDATE appointments SET appointment_date=$1,appointment_time=$2,reminder_sent=0 WHERE id=$3 AND user_id=$4 AND status IN ('pending','confirmed') RETURNING *",
+      [date, time, appointment.id, req.user.id],
+    );
+    if (!updated) return res.status(409).json({ error: 'Não foi possível remarcar esta consulta.' });
+    notifications.rescheduled(updated, appointment).catch((error) => console.error(error));
     res.json({ message: 'Consulta remarcada com sucesso.', appointment: publicAppointment(updated) });
-  } catch (e) {
-    if (isConstraint(e)) return res.status(409).json({ error: 'Este horário acabou de ser ocupado. Escolha outro.' });
-    console.error(e);
-    res.status(500).json({ error: 'Não foi possível remarcar a consulta.' });
+  } catch (error) {
+    if (isConstraint(error)) return res.status(409).json({ error: 'Este horário acabou de ser ocupado. Escolha outro.' });
+    throw error;
   }
-});
+}));
 
 module.exports = router;

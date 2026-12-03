@@ -1,16 +1,15 @@
 # Natália Souza Psicologia — instalação e execução
 
-Este projeto contém o site, as páginas de login e agendamento, o painel administrativo e uma API em Node.js/Express. Os dados são armazenados localmente em SQLite.
+Este projeto contém o site, as páginas de login e agendamento, o painel administrativo e uma API em Node.js/Express. Os dados são armazenados em PostgreSQL no Supabase.
 
 ## Estrutura de pastas
 
 ```text
 TCC/
 ├── public/          ← única pasta servida pela web (site, login, agendamento, admin, imagens)
-├── server/          ← API: app.js, routes/, middleware/, services/, db.js, mailer.js, config.js
+├── server/          ← API: app.js, config.js, db.js, routes/, middleware/, services/, migrations/
 ├── scripts/         ← utilitários (criar administrador)
 ├── tests/           ← testes automatizados da API
-├── data/            ← banco SQLite (criado automaticamente; NUNCA é servido pela web)
 └── .env             ← configurações e segredos (você cria a partir de .env.example)
 ```
 
@@ -22,7 +21,7 @@ Antes de começar, instale:
 - **Visual Studio Code** ou outro editor de código (opcional, mas recomendado).
 - Um navegador atualizado.
 
-> Não é necessário instalar MySQL, XAMPP ou configurar um servidor de banco de dados. O arquivo SQLite é criado automaticamente pelo projeto.
+> Crie um projeto Supabase e aplique as migrações SQL antes de iniciar a API. Não é necessário instalar PostgreSQL localmente para executar os testes.
 
 Confira se Node.js e npm estão instalados abrindo um terminal e executando:
 
@@ -45,7 +44,7 @@ Os dois comandos devem mostrar suas versões. Se algum comando não for reconhec
 No terminal, execute:
 
 ```bash
-npm install
+npm ci
 ```
 
 Aguarde a instalação terminar. Esse comando baixa as bibliotecas necessárias e cria a pasta `node_modules`.
@@ -60,7 +59,9 @@ Copie o conteúdo de `.env.example` para dentro de `.env` e troque `JWT_SECRET` 
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-O `.env.example` documenta todas as variáveis (porta, fuso horário, horários oferecidos, Google, e-mail). Use sempre a sua própria chave secreta. Não compartilhe o arquivo `.env` nem publique essa chave.
+Configure também `DATABASE_URL` com a URI PostgreSQL copiada em **Connect** no painel Supabase. Use a URL do Session pooler em ambientes sem acesso IPv6. Mantenha essa credencial somente no backend. O `.env.example` documenta as demais variáveis (porta, fuso horário, horários, Google e e-mail). Não compartilhe o arquivo `.env`.
+
+Se a conexão apresentar erro de certificado TLS, baixe o certificado raiz em **Database Settings → SSL Configuration** e configure `DATABASE_CA_CERT` com o caminho para esse arquivo. Não desligue o SSL.
 
 ### Como criar o `.env` no Windows
 
@@ -73,6 +74,8 @@ Copy-Item .env.example .env
 Depois abra `.env` no editor e altere o valor de `JWT_SECRET`.
 
 ## 5. Iniciar o projeto
+
+Antes de iniciar, complete a configuração do banco Supabase na seção 6.
 
 Para iniciar em modo de desenvolvimento (reinicia o servidor quando os arquivos do backend mudam):
 
@@ -100,17 +103,14 @@ A resposta esperada é um JSON com `"status":"ok"`.
 
 Para encerrar o servidor, volte ao terminal e pressione `Ctrl + C`.
 
-## 6. Banco de dados
+## 6. Configurar o Supabase e o banco de dados
 
-Na primeira inicialização, o projeto cria automaticamente:
+No Supabase, crie um projeto e execute no **SQL Editor**, nesta ordem:
 
-```text
-TCC/
-└── data/
-    └── database.sqlite
-```
+1. `server/migrations/001_initial.sql` — cria tabelas, índices e restrições.
+2. `server/migrations/002_restrict_api_roles.sql` — habilita RLS e bloqueia acesso pelas chaves `anon` e `authenticated`.
 
-O banco guarda contas, agendamentos, bloqueios de agenda e tokens de recuperação de senha. Para preservar os dados, faça cópias de segurança do arquivo `data/database.sqlite` com o servidor parado. Não apague a pasta `data` se quiser manter os cadastros e agendamentos.
+O backend usa conexão PostgreSQL privada por `DATABASE_URL`; o navegador nunca acessa diretamente o banco. Para importar um banco SQLite antigo, faça uma cópia do arquivo e siga o procedimento de migração em [`docs/IMPLANTACAO-E-BACKUP.md`](docs/IMPLANTACAO-E-BACKUP.md). A origem não é apagada e as tabelas Supabase precisam estar vazias.
 
 ## 7. Criar o primeiro usuário administrador
 
@@ -138,7 +138,7 @@ O fluxo OAuth 2.0 está implementado, mas precisa das credenciais do Google para
 8. Confirme que `GOOGLE_REDIRECT_URI` está igual ao endereço cadastrado no Google Cloud Console.
 9. Reinicie o servidor (`Ctrl + C` e depois `npm run dev`). Abra o site por `http://localhost:3000`, nunca abrindo os arquivos HTML diretamente.
 
-No primeiro login, uma conta será criada automaticamente. Se já existir uma conta com o mesmo e-mail verificado pelo Google, o login Google será vinculado a ela. O perfil e a função existentes são preservados. O banco SQLite recebe a coluna `google_id` automaticamente, sem apagar os usuários atuais.
+No primeiro login, uma conta será criada automaticamente. Se já existir uma conta com o mesmo e-mail verificado pelo Google, o login Google será vinculado a ela. O perfil e a função existentes são preservados; a tabela PostgreSQL já inclui a coluna `google_id`.
 
 **Importante:** para publicar o site, use HTTPS e cadastre no Google Cloud Console as origens e o URI de callback do domínio real. Não compartilhe nem envie o `GOOGLE_CLIENT_SECRET` ou o arquivo `.env`.
 
@@ -162,9 +162,9 @@ Confira se existe um arquivo `.env` na raiz do projeto e se o valor de `JWT_SECR
 
 Feche o outro processo que está usando a porta ou altere `PORT` no `.env` para outra porta livre, por exemplo `3001`. Nesse caso, acesse `http://localhost:3001`.
 
-### Erro durante `npm install` relacionado ao `better-sqlite3`
+### Erro ao importar SQLite relacionado ao `better-sqlite3`
 
-Confirme que está usando uma versão compatível do Node.js (20 ou superior) e tente novamente. Se persistir, copie a mensagem completa do terminal para investigar; não apague arquivos do projeto aleatoriamente.
+O `better-sqlite3` é usado somente pelo comando opcional de migração do banco antigo. Confirme que está usando Node.js 20 ou superior e execute `npm ci` sem `--omit=dev` no computador onde rodará `npm run migrate:sqlite`. O backend em produção não depende de SQLite.
 
 ### A página não abre
 
@@ -212,9 +212,9 @@ Após cadastro ou login, pacientes são encaminhados para `/paciente/`, onde pod
 
 O servidor verifica periodicamente as consultas que ocorrerão nas próximas 24 horas e envia um lembrete por e-mail. `REMINDER_POLL_MS` controla o intervalo de verificação (padrão: 60 segundos). O processo precisa permanecer ativo; em produção, configure uma instância persistente e SMTP funcional.
 
-## Backup automático do SQLite
+## Backup do Supabase
 
-Execute `npm run backup` para criar uma cópia consistente do banco em `BACKUP_DIR` (padrão `./backups`). A retenção padrão é de 30 dias (`BACKUP_RETENTION_DAYS`). Configure o Agendador de Tarefas do Windows ou cron para executar o comando diariamente e sincronize a pasta de backup com armazenamento externo protegido. Não mantenha a única cópia no mesmo disco do banco.
+Execute `npm run backup` para exportar o PostgreSQL com `pg_dump` (instale os PostgreSQL Command Line Tools). A retenção local padrão é 30 dias. Agende a execução diária e copie os dumps para armazenamento externo criptografado. Confira também as opções de backup gerenciado do plano Supabase. Veja [`docs/IMPLANTACAO-E-BACKUP.md`](docs/IMPLANTACAO-E-BACKUP.md).
 
 ## Documentação do TCC
 
@@ -224,7 +224,7 @@ O rascunho técnico, os diagramas Mermaid, requisitos, ameaças e mitigações, 
 ## Painel administrativo
 
 O painel administrativo está disponível em `/admin/` após autenticação com uma conta de perfil `admin`.
-A interface usa o layout do painel visual de referência, mas os dados são carregados da API e do SQLite:
+A interface usa o layout do painel visual de referência, mas os dados são carregados da API e do PostgreSQL no Supabase:
 - Visão geral com consultas do dia, próximos atendimentos, pacientes identificados por e-mail e pendências.
 - Agenda semanal dinâmica, com consultas reais (sem os pacientes fictícios do protótipo).
 - Lista de pacientes derivada dos agendamentos existentes; não cria uma tabela duplicada de dados pessoais.

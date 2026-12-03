@@ -2,7 +2,6 @@
 // Usam um banco em memória e não enviam e-mails de verdade.
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'segredo-de-teste-com-mais-de-32-caracteres!!';
-process.env.DB_PATH = ':memory:';
 process.env.PROFESSIONAL_EMAIL = 'natalia@exemplo.com';
 process.env.MEET_LINK = 'https://meet.google.com/abc-defg-hij';
 
@@ -14,6 +13,8 @@ const { outbox } = require('../server/mailer');
 const { createApp } = require('../server/app');
 const { addDays, todayISO } = require('../server/services/schedule');
 const { sendDueReminders } = require('../server/services/reminderScheduler');
+const dbReady = db.ready;
+test.after(async () => db.close());
 
 const OFF = { auth: Infinity, login: Infinity, register: Infinity, forgot: Infinity, booking: Infinity, availability: Infinity };
 
@@ -34,6 +35,7 @@ const saturday = () => {
 };
 
 async function start(limits = OFF) {
+  await dbReady;
   const server = createApp({ limits }).listen(0);
   await new Promise((r) => server.once('listening', r));
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -64,8 +66,8 @@ async function start(limits = OFF) {
 
 const booking = (date, time, extra = {}) => ({ name: 'Maria Silva', email: 'maria@exemplo.com', phone: '(11) 91234-5678', modality: 'online', date, time, ...extra });
 
-function makeAdmin() {
-  db.prepare("INSERT OR IGNORE INTO users(name,email,password_hash,role,email_verified) VALUES('Natália','admin@exemplo.com',?, 'admin',1)").run(bcrypt.hashSync('SenhaDoAdmin123', 4));
+async function makeAdmin() {
+  await db.query("INSERT INTO users(name,email,password_hash,role,email_verified) VALUES('Natália','admin@exemplo.com',$1,'admin',1) ON CONFLICT DO NOTHING", [bcrypt.hashSync('SenhaDoAdmin123', 4)]);
 }
 
 test('arquivos internos não são servidos pela web', async (t) => {
@@ -201,8 +203,7 @@ test('cancelamento e remarcação são bloqueados dentro da antecedência mínim
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(soon).reduce((o,p)=>(o[p.type]=p.value,o), {});
   const soonDate = `${parts.year}-${parts.month}-${parts.day}`;
   const soonTime = `${parts.hour}:${parts.minute}`;
-  db.prepare("UPDATE appointments SET appointment_date=?, appointment_time=? WHERE id=?")
-    .run(soonDate, soonTime, created.json.appointment.id);
+  await db.query('UPDATE appointments SET appointment_date=$1, appointment_time=$2 WHERE id=$3', [soonDate, soonTime, created.json.appointment.id]);
   assert.equal((await patient.post(`/api/appointments/${created.json.appointment.id}/cancel`)).status, 409);
   assert.equal((await patient.patch(`/api/appointments/${created.json.appointment.id}/reschedule`, { date: weekday(7, 0), time: '10:00' })).status, 409);
 });
@@ -210,13 +211,13 @@ test('cancelamento e remarcação são bloqueados dentro da antecedência mínim
 
 test('lembrete é enviado uma única vez para consulta confirmada na janela de 24h', async () => {
   const date = weekday(20, 0);
-  const created = db.prepare("INSERT INTO appointments(name,email,phone,modality,appointment_date,appointment_time,status) VALUES(?,?,?,?,?,?, 'confirmed')")
-    .run('Joana Teste', 'joana@exemplo.com', '(11) 91234-5678', 'online', date, '09:00');
+  const created = await db.one("INSERT INTO appointments(name,email,phone,modality,appointment_date,appointment_time,status) VALUES($1,$2,$3,$4,$5,$6,'confirmed') RETURNING id",
+    ['Joana Teste', 'joana@exemplo.com', '(11) 91234-5678', 'online', date, '09:00']);
   const now = Date.now();
   const soon = new Date(now + 23 * 60 * 60 * 1000);
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(soon).reduce((o,p)=>(o[p.type]=p.value,o), {});
-  db.prepare('UPDATE appointments SET appointment_date=?, appointment_time=? WHERE id=?')
-    .run(`${parts.year}-${parts.month}-${parts.day}`, `${parts.hour}:${parts.minute}`, created.lastInsertRowid);
+  await db.query('UPDATE appointments SET appointment_date=$1, appointment_time=$2 WHERE id=$3',
+    [`${parts.year}-${parts.month}-${parts.day}`, `${parts.hour}:${parts.minute}`, created.id]);
   outbox.length = 0;
   await sendDueReminders(now);
   assert.equal(outbox.filter(m => m.to === 'joana@exemplo.com' && m.subject.includes('Lembrete')).length, 1);
@@ -229,10 +230,10 @@ test('anti-abuso: honeypot e limite de pedidos ativos por e-mail', async (t) => 
   t.after(s.close);
   const c = s.client();
   const date = weekday(5, 0);
-  const before = db.prepare('SELECT COUNT(*) n FROM appointments').get().n;
+  const before = Number((await db.one('SELECT COUNT(*) AS n FROM appointments')).n);
   const bot = await c.post('/api/appointments', booking(date, '08:00', { website: 'http://spam.example' }));
   assert.equal(bot.status, 201);
-  assert.equal(db.prepare('SELECT COUNT(*) n FROM appointments').get().n, before, 'robô não grava nada');
+  assert.equal(Number((await db.one('SELECT COUNT(*) AS n FROM appointments')).n), before, 'robô não grava nada');
   assert.ok((await c.get(`/api/appointments/availability?date=${date}`)).json.slots.includes('08:00'));
 
   const email = 'spam@exemplo.com';
@@ -251,7 +252,7 @@ test('rate limit na rota de agendamento', async (t) => {
 });
 
 test('painel admin: permissões, transições de status, e-mails e bloqueios', async (t) => {
-  makeAdmin();
+  await makeAdmin();
   const s = await start();
   t.after(s.close);
   const anon = s.client();
@@ -318,15 +319,15 @@ test('LGPD: exportar e excluir os próprios dados', async (t) => {
 
   assert.equal((await p.del('/api/auth/me', {})).status, 400, 'exige confirmação');
   assert.equal((await p.del('/api/auth/me', { confirm: 'EXCLUIR' })).status, 200);
-  assert.equal(db.prepare("SELECT COUNT(*) n FROM users WHERE email='eva@exemplo.com'").get().n, 0);
-  const left = db.prepare("SELECT * FROM appointments WHERE appointment_date=? AND appointment_time='08:00'").get(date);
+  assert.equal(Number((await db.one("SELECT COUNT(*) AS n FROM users WHERE email='eva@exemplo.com'")).n), 0);
+  const left = await db.one("SELECT * FROM appointments WHERE appointment_date=$1 AND appointment_time='08:00'", [date]);
   assert.equal(left.name, 'Removido');
   assert.equal(left.email, 'removido@invalid');
   assert.equal((await p.get('/api/auth/me')).status, 401);
 });
 
 test('administradora não pode se excluir pela API de pacientes', async (t) => {
-  makeAdmin();
+  await makeAdmin();
   const s = await start();
   t.after(s.close);
   const admin = s.client();
@@ -340,14 +341,14 @@ test('painel administrativo: pacientes exige admin e agrupa agendamentos por e-m
   t.after(s.close);
   const anon = s.client();
   assert.equal((await anon.get('/api/admin/patients')).status, 401);
-  makeAdmin();
+  await makeAdmin();
   const admin = s.client();
   assert.equal((await admin.post('/api/auth/login', { email: 'admin@exemplo.com', password: 'SenhaDoAdmin123' })).status, 200);
   const date = weekday(8, 0);
-  db.prepare("INSERT INTO appointments(name,email,phone,modality,appointment_date,appointment_time) VALUES(?,?,?,?,?,?)")
-    .run('Paciente Painel', 'painel@exemplo.com', '(11) 90000-0000', 'online', date, '09:00');
-  db.prepare("INSERT INTO appointments(name,email,phone,modality,appointment_date,appointment_time) VALUES(?,?,?,?,?,?)")
-    .run('Paciente Painel', 'PAINEL@EXEMPLO.COM', '(11) 90000-0000', 'presencial', date, '10:00');
+  await db.query('INSERT INTO appointments(name,email,phone,modality,appointment_date,appointment_time) VALUES($1,$2,$3,$4,$5,$6)',
+    ['Paciente Painel', 'painel@exemplo.com', '(11) 90000-0000', 'online', date, '09:00']);
+  await db.query('INSERT INTO appointments(name,email,phone,modality,appointment_date,appointment_time) VALUES($1,$2,$3,$4,$5,$6)',
+    ['Paciente Painel', 'PAINEL@EXEMPLO.COM', '(11) 90000-0000', 'presencial', date, '10:00']);
   const response = await admin.get('/api/admin/patients');
   assert.equal(response.status, 200);
   const patient = response.json.patients.find(p => p.email === 'painel@exemplo.com');

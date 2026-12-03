@@ -4,9 +4,9 @@
 
 ## 1. Visão geral
 
-O sistema é uma aplicação web para apresentação profissional e gerenciamento de solicitações de consultas psicológicas. O front-end é servido pelo Express; a API utiliza Node.js, Express e SQLite (`better-sqlite3`). Há dois perfis principais: paciente e administradora (profissional). O paciente pode criar conta, autenticar-se, solicitar consulta e, na área autenticada, consultar, cancelar e remarcar seus próprios agendamentos dentro da antecedência permitida. A administradora gerencia os pedidos e bloqueios de agenda.
+O sistema é uma aplicação web para apresentação profissional e gerenciamento de solicitações de consultas psicológicas. O front-end é servido pelo Express; a API utiliza Node.js, Express e PostgreSQL hospedado no Supabase, acessado pelo driver `pg`. Há dois perfis principais: paciente e administradora (profissional). O paciente pode criar conta, autenticar-se, solicitar consulta e, na área autenticada, consultar, cancelar e remarcar seus próprios agendamentos dentro da antecedência permitida. A administradora gerencia os pedidos e bloqueios de agenda.
 
-O sistema envia mensagens transacionais por SMTP quando configurado. Um processo periódico verifica consultas confirmadas dentro da janela de 24 horas e envia lembretes. O banco SQLite mantém os dados locais em arquivo.
+O sistema envia mensagens transacionais por SMTP quando configurado. Um processo periódico verifica consultas confirmadas dentro da janela de 24 horas e envia lembretes. O Supabase mantém os dados em PostgreSQL gerenciado; a API se conecta pelo backend e as tabelas têm RLS habilitado, sem acesso direto pelas chaves públicas.
 
 ## 2. Escopo funcional
 
@@ -58,7 +58,7 @@ flowchart LR
 | RF11 | O sistema deve enviar e-mail de solicitação, mudança de estado, cancelamento e remarcação, quando o SMTP estiver configurado. |
 | RF12 | O sistema deve enviar um lembrete aproximadamente 24 horas antes da consulta e evitar duplicidade por registro de envio. |
 | RF13 | O sistema deve permitir ao titular exportar e solicitar exclusão de seus dados pessoais, conforme as rotas implementadas. |
-| RF14 | O sistema deve gerar cópias de segurança do banco SQLite por execução do script de backup. |
+| RF14 | O sistema deve permitir cópias PostgreSQL por `pg_dump` e usar os recursos de backup gerenciado do Supabase. |
 
 ### 3.2 Requisitos não funcionais
 
@@ -145,16 +145,16 @@ A relação entre usuário e agendamento é opcional (`user_id` aceita nulo), po
 | Força bruta de login | Tomada de conta | Rate limit por IP | Teste de limite de tentativas |
 | CSRF | Operações executadas sem intenção | Verificação de origem e cookie SameSite | Teste com Origin externo |
 | XSS por dados inseridos | Execução de script no navegador | Escape de dados na interface e CSP | Testes de entrada com HTML/JS |
-| Dupla reserva concorrente | Conflito na agenda | Índice único parcial e tratamento de conflito SQLite | Teste simultâneo de agendamento |
+| Dupla reserva concorrente | Conflito na agenda | Índice único parcial PostgreSQL e tratamento de conflito | Teste concorrente de agendamento |
 | Vazamento de `.env` ou banco | Exposição de segredos/dados | Somente `public/` é servida | Testes HTTP para caminhos internos |
 | E-mail de lembrete duplicado | Incômodo e perda de confiança | Coluna `reminder_sent` e marcação após envio | Teste de execução repetida do agendador |
-| Perda ou corrupção do banco | Indisponibilidade e perda de histórico | Script de backup SQLite e retenção configurável | Restauração periódica em cópia |
+| Perda ou corrupção do banco | Indisponibilidade e perda de histórico | Backups Supabase e exportação `pg_dump` com retenção configurável | Restauração periódica em cópia |
 | Roubo de sessão | Acesso indevido | Cookie HttpOnly, Secure em produção, SameSite e versão de token | Inspeção de atributos do cookie |
 
 ### 6.1 Limitações conhecidas
 
 - O lembrete depende de o processo Node.js estar ativo; a implantação deve garantir processo contínuo.
-- A cópia de backup no mesmo disco não protege contra perda física do servidor. Deve-se sincronizar a pasta de backups para armazenamento externo protegido.
+- A cópia local de `pg_dump` não substitui backup externo nem os backups gerenciados do Supabase; deve ser enviada para armazenamento protegido.
 - O projeto não implementa, nesta versão, confirmação do endereço de e-mail do paciente. Portanto, o sistema deve tratar o e-mail informado como dado ainda não verificado. A confirmação de e-mail foi deliberadamente mantida fora do escopo desta alteração.
 - Não foi implementado 2FA administrativo nem trilha completa de auditoria de ações. São melhorias futuras.
 - O uso de dados reais em demonstrações acadêmicas deve ser evitado; utilizar dados fictícios.
@@ -189,7 +189,7 @@ Testes adicionais recomendados para esta versão:
 - remarcação libera o horário antigo e ocupa o novo;
 - remarcação reinicia o controle de lembrete;
 - agendador não envia duas vezes o mesmo lembrete;
-- script de backup cria arquivo SQLite íntegro e permite restauração.
+- script de backup `pg_dump` cria uma exportação PostgreSQL restaurável.
 
 ### 8.2 Teste de usabilidade com 3 a 5 participantes
 
@@ -235,15 +235,15 @@ flowchart TD
   Browser[Navegador] -->|HTTPS| Express[Servidor Express]
   Express --> Static[Arquivos públicos]
   Express --> API[Rotas REST]
-  API --> SQLite[(SQLite)]
+  API --> Postgres[(PostgreSQL / Supabase)]
   API --> Mail[SMTP]
-  Scheduler[Agendador interno] --> SQLite
+  Scheduler[Agendador interno] --> Postgres
   Scheduler --> Mail
-  Backup[Script diário de backup] --> SQLite
-  Backup --> BackupFile[(Cópia SQLite)]
+  Backup[Script diário pg_dump] --> Postgres
+  Backup --> BackupFile[(Dump PostgreSQL)]
 ```
 
-A publicação deve utilizar HTTPS, variáveis de ambiente próprias para produção, SMTP configurado, volume persistente para o arquivo SQLite e backups fora do volume principal. Em plataformas com sistema de arquivos efêmero, configurar disco persistente. Em múltiplas instâncias, SQLite local e agendador em memória não devem ser compartilhados sem uma estratégia de coordenação.
+A publicação deve utilizar HTTPS, variáveis de ambiente próprias para produção, SMTP configurado, `DATABASE_URL` somente no backend, RLS e backups fora do ambiente da aplicação. Como o agendador de lembretes roda em memória no processo Node.js, apenas uma instância deve executá-lo para evitar duplicidade.
 
 ## 10. Como executar e gerar evidências
 
@@ -257,12 +257,12 @@ npm run backup
 npm start
 ```
 
-No Windows PowerShell, copiar o arquivo de ambiente com `Copy-Item .env.example .env`. A execução do backup deve ocorrer diariamente pelo Agendador de Tarefas do Windows ou cron no Linux, com destino externo seguro.
+No Windows PowerShell, copiar o arquivo de ambiente com `Copy-Item .env.example .env`. A execução do `pg_dump` deve ocorrer diariamente pelo Agendador de Tarefas do Windows ou cron no Linux, com destino externo seguro. Para migrar uma base local SQLite existente, usar `npm run migrate:sqlite` com `SQLITE_SOURCE` configurado e destino Supabase vazio.
 
 ## 11. Referências normativas a consultar
 
 - Lei nº 13.709/2018 — Lei Geral de Proteção de Dados Pessoais (LGPD).
 - Conselho Federal de Psicologia — Código de Ética Profissional do Psicólogo e resoluções vigentes sobre serviços psicológicos mediados por tecnologias e publicidade profissional.
-- Documentação oficial do Node.js, Express e SQLite/better-sqlite3 para aspectos de implantação e persistência.
+- Documentação oficial do Node.js, Express, PostgreSQL, Supabase e node-postgres para aspectos de implantação e persistência.
 
 > Antes da entrega, completar referências com URL, data de acesso e edição normativa efetivamente consultadas pela equipe.

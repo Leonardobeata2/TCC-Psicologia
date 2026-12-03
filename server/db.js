@@ -1,102 +1,111 @@
-const Database = require('better-sqlite3');
-const path = require('node:path');
 const fs = require('node:fs');
+const path = require('node:path');
+const { Pool, types } = require('pg');
+const config = require('./config');
 
-const dbPath = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'database.sqlite');
-if (dbPath !== ':memory:') fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+types.setTypeParser(1082, (value) => value);
 
-const db = new Database(dbPath);
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
+let pool;
+let closeTestDatabase = null;
+if (config.isTest) {
+  const { newDb } = require('pg-mem');
+  const memoryDb = newDb();
+  const adapter = memoryDb.adapters.createPg();
+  pool = new adapter.Pool();
+  closeTestDatabase = () => pool.end();
+} else {
+  if (!config.databaseUrl) throw new Error('Defina DATABASE_URL com a string de conexão PostgreSQL do Supabase.');
+  const url = new URL(config.databaseUrl);
+  if (!['postgres:', 'postgresql:'].includes(url.protocol)) throw new Error('DATABASE_URL precisa ser uma URL PostgreSQL válida.');
+  let caCertificate;
+  if (config.databaseCaCert) {
+    let certificateStat;
+    try {
+      certificateStat = fs.statSync(config.databaseCaCert);
+    } catch (error) {
+      if (error.code === 'ENOENT') throw new Error('DATABASE_CA_CERT não aponta para um arquivo existente. Informe o caminho completo do certificado raiz.');
+      throw error;
+    }
+    if (!certificateStat.isFile()) throw new Error('DATABASE_CA_CERT aponta para uma pasta. Informe o caminho completo do arquivo de certificado .crt ou .pem.');
+    caCertificate = fs.readFileSync(config.databaseCaCert, 'utf8');
+  }
+  const ssl = config.databaseSsl
+    ? {
+      rejectUnauthorized: true,
+      ...(caCertificate ? { ca: caCertificate } : {}),
+    }
+    : false;
+  pool = new Pool({
+    host: url.hostname,
+    port: Number(url.port || 5432),
+    user: decodeURIComponent(url.username),
+    password: decodeURIComponent(url.password),
+    database: decodeURIComponent(url.pathname.slice(1)),
+    ssl,
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000,
+  });
+}
+pool.on('error', (error) => console.error('Erro inesperado na conexão PostgreSQL:', error));
 
-db.exec(`
-CREATE TABLE IF NOT EXISTS users (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL,
-  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
-  password_hash TEXT NOT NULL,
-  google_id TEXT UNIQUE,
-  role TEXT NOT NULL DEFAULT 'patient' CHECK(role IN ('patient','admin')),
-  email_verified INTEGER NOT NULL DEFAULT 0,
-  token_version INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-CREATE TABLE IF NOT EXISTS appointments (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-  name TEXT NOT NULL,
-  email TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  modality TEXT NOT NULL CHECK(modality IN ('online','presencial')),
-  appointment_date TEXT NOT NULL,
-  appointment_time TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','confirmed','cancelled','completed')),
-  reminder_sent INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-CREATE TABLE IF NOT EXISTS password_resets (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  token_hash TEXT NOT NULL,
-  expires_at TEXT NOT NULL,
-  used INTEGER NOT NULL DEFAULT 0
-);
-CREATE TABLE IF NOT EXISTS availability_blocks (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  block_date TEXT NOT NULL,
-  block_time TEXT,
-  reason TEXT NOT NULL DEFAULT '',
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-`);
+const ready = (async () => {
+  if (config.isTest) {
+    const schema = fs.readFileSync(path.join(__dirname, 'migrations', '001_initial.sql'), 'utf8');
+    await pool.query(schema);
+  } else {
+    try {
+      await pool.query('SELECT 1');
+    } catch (error) {
+      if (error.code === 'SELF_SIGNED_CERT_IN_CHAIN' || error.code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE') {
+        throw new Error('Certificado TLS do PostgreSQL não confiável. Baixe o certificado raiz do Supabase e configure DATABASE_CA_CERT.', { cause: error });
+      }
+      throw error;
+    }
+  }
+})();
 
-// ---- Migrações seguras para bancos criados por versões anteriores ----
-const columns = (table) => db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
-
-const userCols = columns('users');
-if (!userCols.includes('google_id')) db.exec('ALTER TABLE users ADD COLUMN google_id TEXT');
-if (!userCols.includes('email_verified')) db.exec('ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0');
-if (!userCols.includes('token_version')) db.exec('ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0');
-// Contas criadas pelo Google já têm e-mail verificado.
-db.exec("UPDATE users SET email_verified = 1 WHERE google_id IS NOT NULL AND email_verified = 0");
-db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id) WHERE google_id IS NOT NULL');
-
-if (!columns('appointments').includes('reminder_sent')) db.exec('ALTER TABLE appointments ADD COLUMN reminder_sent INTEGER NOT NULL DEFAULT 0');
-
-if (!columns('appointments').includes('user_id')) {
-  db.exec('ALTER TABLE appointments ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL');
+async function query(text, values = []) {
+  await ready;
+  const result = await pool.query(text, values);
+  result.rows = result.rows.map((row) => Object.fromEntries(
+    Object.entries(row).map(([key, value]) => [
+      key,
+      value instanceof Date && key.endsWith('_date') ? value.toISOString().slice(0, 10) : value,
+    ]),
+  ));
+  return result;
 }
 
-// Bancos antigos tinham UNIQUE(date,time) na tabela inteira, impedindo reutilizar
-// um horário depois de cancelar. Reconstrói a tabela e aplica unicidade apenas
-// aos agendamentos que não foram cancelados.
-if (db.prepare('PRAGMA index_list(appointments)').all().some((i) => i.unique && i.origin === 'u')) {
-  db.exec(`
-    BEGIN;
-    CREATE TABLE appointments_new (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-      name TEXT NOT NULL,
-      email TEXT NOT NULL,
-      phone TEXT NOT NULL,
-      modality TEXT NOT NULL CHECK(modality IN ('online','presencial')),
-      appointment_date TEXT NOT NULL,
-      appointment_time TEXT NOT NULL,
-      status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','confirmed','cancelled','completed')),
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-    INSERT INTO appointments_new (id,user_id,name,email,phone,modality,appointment_date,appointment_time,status,created_at)
-      SELECT id,user_id,name,email,phone,modality,appointment_date,appointment_time,status,created_at FROM appointments;
-    DROP TABLE appointments;
-    ALTER TABLE appointments_new RENAME TO appointments;
-    COMMIT;
-  `);
+async function one(text, values = []) {
+  const result = await query(text, values);
+  return result.rows[0] || null;
 }
 
-if (!columns('appointments').includes('reminder_sent')) db.exec('ALTER TABLE appointments ADD COLUMN reminder_sent INTEGER NOT NULL DEFAULT 0');
+async function many(text, values = []) {
+  const result = await query(text, values);
+  return result.rows;
+}
 
-db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_appointments_active_slot ON appointments(appointment_date, appointment_time) WHERE status != 'cancelled'");
-db.exec('CREATE INDEX IF NOT EXISTS idx_appointments_user ON appointments(user_id)');
-db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_blocks_unique ON availability_blocks(block_date, COALESCE(block_time, ''))");
+async function transaction(work) {
+  await ready;
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await work((text, values = []) => client.query(text, values));
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
 
-module.exports = db;
+async function close() {
+  if (closeTestDatabase) await closeTestDatabase();
+  else await pool.end();
+}
+
+module.exports = { query, one, many, transaction, ready, close };

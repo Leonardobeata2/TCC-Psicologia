@@ -29,7 +29,13 @@
     if(cancel&&confirm('Deseja realmente cancelar esta consulta?')){
       cancel.disabled=true;try{await api(`/api/appointments/${cancel.dataset.cancel}/cancel`,{method:'POST',body:'{}'});$('feedback').textContent='Consulta cancelada.';await load();}catch(err){$('feedback').textContent=err.message;cancel.disabled=false;}
     }
-    if(res){$('appointmentId').value=res.dataset.reschedule;$('newDate').value='';$('newTime').innerHTML='<option value="">Selecione uma data primeiro</option>';$('dialogFeedback').textContent='';$('rescheduleDialog').showModal();}
+    if(res){
+      const today=new Date();
+      const todayISO=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+      const limit=new Date(today);limit.setDate(limit.getDate()+180);
+      const limitISO=`${limit.getFullYear()}-${String(limit.getMonth()+1).padStart(2,'0')}-${String(limit.getDate()).padStart(2,'0')}`;
+      $('appointmentId').value=res.dataset.reschedule;$('newDate').value='';$('newDate').min=todayISO;$('newDate').max=limitISO;$('newTime').innerHTML='<option value="">Selecione uma data primeiro</option>';$('dialogFeedback').textContent='';$('rescheduleDialog').showModal();
+    }
   });
   $('newDate').addEventListener('change',async()=>{
     const date=$('newDate').value;$('newTime').innerHTML='<option value="">Carregando horários…</option>';
