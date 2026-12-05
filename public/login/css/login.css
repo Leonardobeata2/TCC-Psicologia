@@ -881,3 +881,132 @@ h2 {
     }
     .painel-conteudo p:not(.etiqueta) { display: none; }
 }
+
+/* Em celulares, empilha o formulário e o seletor sem áreas de rolagem internas. */
+@media (max-width: 767px) {
+    .pagina {
+        align-items: flex-start;
+        padding: 18px 12px 30px;
+    }
+
+    .cartao-autenticacao {
+        width: min(100%, 520px);
+        height: auto;
+        min-height: 0;
+        margin: 0 auto;
+        overflow: hidden;
+    }
+
+    .formulario-container {
+        position: relative;
+        inset: auto;
+        display: none;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        justify-content: flex-start;
+        align-items: stretch;
+        padding: clamp(20px, 6vw, 32px);
+        overflow: visible;
+        opacity: 1;
+        pointer-events: auto;
+        transition: none;
+    }
+
+    .cadastro-container {
+        display: flex;
+    }
+
+    .cartao-autenticacao.modo-login .cadastro-container {
+        display: none;
+        opacity: 1;
+    }
+
+    .cartao-autenticacao.modo-login .login-container {
+        display: flex;
+        opacity: 1;
+    }
+
+    .formulario {
+        flex: none;
+        width: 100%;
+        max-width: 390px;
+    }
+
+    .formulario input,
+    .conteudo-secundario input {
+        height: 48px;
+        font-size: 16px;
+    }
+
+    .painel-deslizante {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 0;
+        transform: none;
+        transition: none;
+    }
+
+    .cartao-autenticacao.modo-login .painel-deslizante {
+        transform: none;
+    }
+
+    .painel-conteudo,
+    .painel-login {
+        position: relative;
+        display: none;
+        width: 100%;
+        padding: 22px 18px;
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+        transition: none;
+    }
+
+    .painel-cadastro {
+        display: flex;
+    }
+
+    .cartao-autenticacao.modo-login .painel-cadastro {
+        display: none;
+    }
+
+    .cartao-autenticacao.modo-login .painel-login {
+        display: flex;
+    }
+
+    .painel-conteudo h2 {
+        margin-bottom: 5px;
+        font-size: clamp(24px, 7vw, 30px);
+    }
+
+    .painel-conteudo p:not(.etiqueta) {
+        display: block;
+        margin-bottom: 14px;
+        font-size: 13px;
+    }
+
+    .ramo-painel {
+        display: none;
+    }
+
+    .botao-contorno {
+        min-height: 44px;
+    }
+
+    .tela-secundaria {
+        width: min(100%, 520px);
+        min-height: 0;
+        height: auto;
+        margin: 0 auto;
+        padding: 26px 20px;
+    }
+
+    .conteudo-secundario {
+        width: 100%;
+        margin-top: 30px;
+    }
+}
