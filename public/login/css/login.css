@@ -882,7 +882,7 @@ h2 {
     .painel-conteudo p:not(.etiqueta) { display: none; }
 }
 
-/* Em celulares, empilha o formulário e o seletor sem áreas de rolagem internas. */
+/* Em celulares, o cartão empilha os formulários e os alterna verticalmente. */
 @media (max-width: 767px) {
     .pagina {
         align-items: flex-start;
@@ -900,31 +900,53 @@ h2 {
     .formulario-container {
         position: relative;
         inset: auto;
-        display: none;
+        display: flex;
         width: 100%;
         height: auto;
         min-height: 0;
         justify-content: flex-start;
         align-items: stretch;
         padding: clamp(20px, 6vw, 32px);
-        overflow: visible;
+        overflow: hidden;
         opacity: 1;
         pointer-events: auto;
-        transition: none;
+        visibility: visible;
+        transition: max-height .45s ease, padding .45s ease, opacity .25s ease,
+            transform .45s ease, visibility 0s linear;
     }
 
     .cadastro-container {
-        display: flex;
+        max-height: 850px;
+    }
+
+    .login-container {
+        max-height: 0;
+        padding-block: 0;
+        opacity: 0;
+        transform: translateY(24px);
+        visibility: hidden;
+        pointer-events: none;
+        transition-delay: 0s, .45s, 0s, 0s, .45s;
     }
 
     .cartao-autenticacao.modo-login .cadastro-container {
-        display: none;
-        opacity: 1;
+        max-height: 0;
+        padding-block: 0;
+        opacity: 0;
+        transform: translateY(-24px);
+        visibility: hidden;
+        pointer-events: none;
+        transition-delay: 0s, .45s, 0s, 0s, .45s;
     }
 
     .cartao-autenticacao.modo-login .login-container {
-        display: flex;
+        max-height: 850px;
+        padding: clamp(20px, 6vw, 32px);
         opacity: 1;
+        transform: translateY(0);
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
     }
 
     .formulario {
@@ -954,28 +976,49 @@ h2 {
         transform: none;
     }
 
-    .painel-conteudo,
-    .painel-login {
+    .painel-conteudo {
         position: relative;
-        display: none;
+        display: flex;
         width: 100%;
         padding: 22px 18px;
+        max-height: 280px;
+        overflow: hidden;
         opacity: 1;
         transform: none;
         pointer-events: auto;
-        transition: none;
+        visibility: visible;
+        transition: max-height .4s ease, padding .4s ease, opacity .25s ease,
+            transform .4s ease, visibility 0s linear;
     }
 
-    .painel-cadastro {
-        display: flex;
+    .painel-login {
+        max-height: 0;
+        padding-block: 0;
+        opacity: 0;
+        transform: translateY(18px);
+        visibility: hidden;
+        pointer-events: none;
+        transition-delay: 0s, .4s, 0s, 0s, .4s;
     }
 
     .cartao-autenticacao.modo-login .painel-cadastro {
-        display: none;
+        max-height: 0;
+        padding-block: 0;
+        opacity: 0;
+        transform: translateY(-18px);
+        visibility: hidden;
+        pointer-events: none;
+        transition-delay: 0s, .4s, 0s, 0s, .4s;
     }
 
     .cartao-autenticacao.modo-login .painel-login {
-        display: flex;
+        max-height: 280px;
+        padding: 22px 18px;
+        opacity: 1;
+        transform: translateY(0);
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
     }
 
     .painel-conteudo h2 {
@@ -1008,5 +1051,13 @@ h2 {
     .conteudo-secundario {
         width: 100%;
         margin-top: 30px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .formulario-container,
+    .painel-conteudo {
+        transition-duration: .01ms;
+        transition-delay: 0s;
     }
 }
