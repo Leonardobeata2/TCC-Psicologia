@@ -1104,3 +1104,40 @@ dialog form > .button {
     padding: 26px 22px;
   }
 }
+
+@media (max-width: 390px) {
+  body { min-width: 0; }
+  .topbar-inner,
+  .dashboard { width: calc(100% - 20px); }
+  .brand strong { font-size: 18px; }
+  .brand img { width: 38px; height: 38px; }
+  .nav-book {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 0;
+  }
+  .nav-book::before {
+    content: "+";
+    font-size: 22px;
+  }
+  .logout-button,
+  .nav-book { min-height: 44px; }
+  .welcome h1 { font-size: 34px; }
+  .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stat-card { min-width: 0; }
+  .stat-card > p { max-width: 62px; }
+  .appointment-card { flex-wrap: wrap; }
+  .appointment-main { flex-basis: calc(100% - 58px); }
+  .appointment-actions {
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+  dialog input,
+  dialog select,
+  dialog form > .button {
+    min-height: 46px;
+    font-size: 16px;
+  }
+}

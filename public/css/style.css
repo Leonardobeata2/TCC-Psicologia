@@ -1592,3 +1592,162 @@ img {
     outline: 2px solid var(--brown-dark);
     outline-offset: 3px;
 }
+
+/* Ajustes finais para celulares e telas estreitas */
+@media (max-width: 767px) {
+    html, body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .container {
+        padding-inline: 16px;
+    }
+
+    .header {
+        padding: 10px 0;
+    }
+
+    .header-container {
+        min-height: 52px;
+    }
+
+    .logo-icon,
+    .logo-icon img {
+        width: 43px;
+        height: 43px;
+    }
+
+    .logo-icon img {
+        object-fit: contain;
+    }
+
+    .logo-text .name {
+        font-size: 1.15rem;
+    }
+
+    .logo-text .title {
+        font-size: 0.75rem;
+    }
+
+    .mobile-menu-btn {
+        width: 44px;
+        height: 44px;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .nav-menu {
+        max-height: calc(100vh - 72px);
+        overflow-y: auto;
+    }
+
+    .hero {
+        min-height: auto;
+        padding: 36px 0 62px;
+    }
+
+    .hero-container {
+        gap: 34px;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(2.15rem, 11vw, 3.1rem);
+    }
+
+    .hero-content p {
+        max-width: 32rem;
+        font-size: 1rem;
+    }
+
+    .hero-img {
+        height: clamp(260px, 78vw, 380px);
+    }
+
+    .section-title {
+        font-size: 2.25rem;
+    }
+
+    .about-grid {
+        gap: 32px;
+        margin-bottom: 35px;
+    }
+
+    .about-img {
+        height: clamp(300px, 96vw, 380px);
+    }
+
+    .about-features ul {
+        gap: 16px;
+    }
+
+    .about-features li {
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .dot {
+        width: 38px;
+        height: 38px;
+    }
+
+    .faq-container {
+        gap: 35px;
+    }
+
+    .faq-question {
+        min-height: 60px;
+    }
+
+    .faq-text {
+        line-height: 1.35;
+    }
+
+    .btn,
+    .nav-link,
+    .faq-question,
+    .social-icon,
+    .btn-criar-conta {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 390px) {
+    .container {
+        padding-inline: 12px;
+    }
+
+    .logo-area {
+        gap: 8px;
+    }
+
+    .logo-text .name {
+        font-size: 1.05rem;
+    }
+
+    .hero-content h1 {
+        font-size: 2.05rem;
+    }
+
+    .hero-content p {
+        font-size: 0.95rem;
+    }
+
+    .section-title,
+    .faq-content .faq-title {
+        font-size: 2rem;
+    }
+
+    .faq-number {
+        display: none;
+    }
+
+    .faq-answer-content {
+        padding-left: 15px;
+    }
+
+    .footer-brand-info h2 {
+        font-size: 1.9rem;
+    }
+}

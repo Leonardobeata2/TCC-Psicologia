@@ -27,6 +27,14 @@
   document.querySelectorAll('.nav-link[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
   $('mobileMenu').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') $('sidebar').classList.remove('open');
+  });
+  document.addEventListener('click', event => {
+    if (!$('sidebar').classList.contains('open')) return;
+    if ($('sidebar').contains(event.target) || $('mobileMenu').contains(event.target)) return;
+    $('sidebar').classList.remove('open');
+  });
   $('logoutButton').addEventListener('click',async()=>{try{await request('/api/auth/logout',{method:'POST'});}finally{location.assign('../login/login.html');}});
   const active = a => ['pending','confirmed'].includes(a.status);
   const appointmentCard = a => `<article class="appointment"><div class="appointment-time"><strong>${escapeHTML(a.appointment_time)}</strong><small>${a.modality==='online'?'Online':'Presencial'}</small></div><div class="appointment-mark"></div><div class="appointment-person"><strong>${escapeHTML(a.name)}</strong><small>${escapeHTML(fmtDate(a.appointment_date))} · ${escapeHTML(a.email)} · ${escapeHTML(a.phone)}</small></div><span class="status ${a.status==='confirmed'?'status-confirmed':a.status==='pending'?'status-pending':''}">${labels[a.status]||a.status}</span></article>`;

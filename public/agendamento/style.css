@@ -837,3 +837,42 @@ h2 {
   }
 
 }
+
+@media (max-width: 650px) {
+  body { min-width: 0; }
+  .cabecalho { width: 100%; }
+  .marca { min-width: 0; }
+  .marca small { white-space: nowrap; }
+  .voltar-site { min-height: 44px; }
+  .conteudo { max-width: 100%; }
+  .tela { min-height: 480px; }
+  .campo input,
+  .dia,
+  .horario,
+  .botao,
+  .modalidade { min-height: 44px; }
+  .campo input,
+  .campo select,
+  .campo textarea { font-size: 16px; }
+  .navegacao { flex-wrap: wrap; }
+  .navegacao .botao { flex: 1 1 130px; }
+  .lista-horarios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 390px) {
+  .cabecalho { gap: 8px; }
+  .nome { font-size: 14px; }
+  .marca small { display: none; }
+  .voltar-site {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+  }
+  .conteudo { padding-inline: 8px; }
+  .tela { padding-inline: 10px; }
+  .modalidades { grid-template-columns: 1fr; }
+  .modalidade { min-height: 130px; }
+  .navegacao { gap: 8px; }
+  .trilho { width: 35%; }
+}

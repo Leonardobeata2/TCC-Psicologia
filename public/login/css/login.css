@@ -826,3 +826,58 @@ h2 {
 }
 .mensagem-sucesso { color: #52704c; }
 .mensagem-erro { color: #a33; }
+
+@media (max-width: 700px) {
+    body { min-width: 0; }
+    .cabecalho { min-height: 68px; }
+    .cartao-autenticacao {
+        height: min(720px, calc(100dvh - 110px));
+        min-height: 620px;
+    }
+    .formulario-container {
+        height: 69%;
+        padding: 20px 18px;
+    }
+    .painel-deslizante {
+        top: 69%;
+        height: 31%;
+    }
+    .formulario { max-height: 100%; }
+    .formulario input,
+    .conteudo-secundario input {
+        height: 46px;
+        font-size: 16px;
+    }
+    .botao-principal,
+    .botao-google,
+    .botao-contorno,
+    .mostrar-senha,
+    .link-esqueci,
+    .voltar { min-height: 44px; }
+    .tela-secundaria {
+        min-height: min(530px, calc(100dvh - 120px));
+    }
+    .conteudo-secundario { margin-top: 35px; }
+}
+
+@media (max-width: 390px) {
+    .marca-texto small { display: none; }
+    .voltar-site {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+    }
+    .voltar-site span { display: none; }
+    .pagina { padding-inline: 8px; }
+    .cartao-autenticacao {
+        height: min(680px, calc(100dvh - 100px));
+        min-height: 590px;
+    }
+    .formulario h1,
+    .conteudo-secundario h1 { font-size: 32px; }
+    .descricao {
+        margin-bottom: 16px;
+        font-size: 12px;
+    }
+    .painel-conteudo p:not(.etiqueta) { display: none; }
+}

@@ -12,6 +12,18 @@ document.addEventListener('DOMContentLoaded', () => {
     mobileMenuBtn?.setAttribute('aria-expanded', 'false');
     navMenu?.classList.remove('active');
   }));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      mobileMenuBtn?.setAttribute('aria-expanded', 'false');
+      navMenu?.classList.remove('active');
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!navMenu?.classList.contains('active')) return;
+    if (navMenu.contains(event.target) || mobileMenuBtn?.contains(event.target)) return;
+    mobileMenuBtn?.setAttribute('aria-expanded', 'false');
+    navMenu.classList.remove('active');
+  });
 
   const sections = document.querySelectorAll('main section[id]');
   window.addEventListener('scroll', () => {
